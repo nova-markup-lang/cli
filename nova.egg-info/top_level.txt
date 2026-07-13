@@ -1,8 +1,0 @@
-bin
-examples
-lib
-node_modules
-nova
-packages
-src
-test
