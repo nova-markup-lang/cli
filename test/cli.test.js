@@ -112,4 +112,213 @@ describe("CLI smoke tests", () => {
     assert.ok(content.includes('\\documentclass{article}'));
     fs.unlinkSync(outPath);
   });
+
+  // ── Error path: nonexistent file (cli-util.js die/readFile) ──
+  it('error: nonexistent file', () => {
+    try {
+      run('build nonexistent.nv');
+      assert.fail('should have thrown');
+    } catch (e) {
+      assert.ok(e.stderr.includes('nova: cannot read'), `stderr=${JSON.stringify(e.stderr)}`);
+      assert.notEqual(e.status, 0);
+    }
+  });
+
+  // ── Error path: dangling -o flag (cli.js parseArgs shift) ───
+  it('error: dangling -o flag', () => {
+    try {
+      run('-o');
+      assert.fail('should have thrown');
+    } catch (e) {
+      assert.ok(e.stderr.includes('nova:'), `stderr=${JSON.stringify(e.stderr)}`);
+      assert.notEqual(e.status, 0);
+    }
+  });
+
+  // ── Error path: parse error on ast (cli.js:103) ─────────────
+  it('error: bad syntax in ast', () => {
+    const tmp = '/tmp/nova-test-badsyntax.nv';
+    fs.writeFileSync(tmp, '@unknown {{', 'utf-8');
+    try {
+      run(`ast ${tmp}`);
+      assert.fail('should have thrown');
+    } catch (e) {
+      assert.ok(e.stderr.includes('nova:'), `stderr=${JSON.stringify(e.stderr)}`);
+      assert.notEqual(e.status, 0);
+    } finally {
+      if (fs.existsSync(tmp)) fs.unlinkSync(tmp);
+    }
+  });
+
+  // ── Error path: stdin render error (cli.js:61) ──────────────
+  it('error: stdin render error', () => {
+    try {
+      execSync(`echo '$$' | node ${nova} -i`, {
+        encoding: 'utf-8',
+        shell: true,
+        stdio: ['pipe', 'pipe', 'pipe'],
+      });
+      assert.fail('should have thrown');
+    } catch (e) {
+      assert.ok(e.stderr.includes('nova:'), `stderr=${JSON.stringify(e.stderr)}`);
+      assert.notEqual(e.status, 0);
+    }
+  });
+
+  // ── Error path: init existing directory (cli-cmds.js:9-10) ──
+  it('error: init existing directory', () => {
+    const dir = '/tmp/nova-test-existingdir';
+    if (fs.existsSync(dir)) fs.rmSync(dir, { recursive: true });
+    fs.mkdirSync(dir, { recursive: true });
+    run(`init ${dir}`);
+    try {
+      run(`init ${dir}`);
+      assert.fail('should have thrown');
+    } catch (e) {
+      assert.ok(e.stderr.includes('already exists'), `stderr=${JSON.stringify(e.stderr)}`);
+      assert.notEqual(e.status, 0);
+    }
+    fs.rmSync(dir, { recursive: true });
+  });
+
+  // ── formatAST: list_block ────────────────────────────────────
+  it('ast list_block', () => {
+    const tmp = '/tmp/nova-test-list.nv';
+    fs.writeFileSync(tmp, '@ul { - a\n- b }', 'utf-8');
+    const out = run(`ast ${tmp}`);
+    assert.ok(out.includes('list_block'), `out=${JSON.stringify(out)}`);
+    fs.unlinkSync(tmp);
+  });
+
+  // ── formatAST: table_block ───────────────────────────────────
+  it('ast table_block', () => {
+    const tmp = '/tmp/nova-test-table.nv';
+    fs.writeFileSync(tmp, '@table { [["a"]] }', 'utf-8');
+    const out = run(`ast ${tmp}`);
+    assert.ok(out.includes('table_block'), `out=${JSON.stringify(out)}`);
+    fs.unlinkSync(tmp);
+  });
+
+  // ── formatAST: macro_def ─────────────────────────────────────
+  it('ast macro_def', () => {
+    const tmp = '/tmp/nova-test-macro.nv';
+    fs.writeFileSync(tmp, '@def greet(name) { @p "hi" }', 'utf-8');
+    const out = run(`ast ${tmp}`);
+    assert.ok(out.includes('macro_def'), `out=${JSON.stringify(out)}`);
+    fs.unlinkSync(tmp);
+  });
+
+  // ── formatAST: schema_def ────────────────────────────────────
+  it('ast schema_def', () => {
+    const tmp = '/tmp/nova-test-schema.nv';
+    fs.writeFileSync(tmp, '@schema(User) { id: Int @1 }', 'utf-8');
+    const out = run(`ast ${tmp}`);
+    assert.ok(out.includes('schema_def'), `out=${JSON.stringify(out)}`);
+    fs.unlinkSync(tmp);
+  });
+
+  // ── formatAST: service_def ───────────────────────────────────
+  it('ast service_def', () => {
+    const tmp = '/tmp/nova-test-service.nv';
+    fs.writeFileSync(tmp, '@service(API) { get() -> User }', 'utf-8');
+    const out = run(`ast ${tmp}`);
+    assert.ok(out.includes('service_def'), `out=${JSON.stringify(out)}`);
+    fs.unlinkSync(tmp);
+  });
+
+  // ── formatAST: biblio_entry ──────────────────────────────────
+  it('ast biblio_entry', () => {
+    const tmp = '/tmp/nova-test-biblio.nv';
+    fs.writeFileSync(tmp, '@bibliography { @entry(key: x) }', 'utf-8');
+    const out = run(`ast ${tmp}`);
+    assert.ok(out.includes('biblio_entry'), `out=${JSON.stringify(out)}`);
+    fs.unlinkSync(tmp);
+  });
+
+  // ── formatAST: if_block ──────────────────────────────────────
+  it('ast if_block', () => {
+    const tmp = '/tmp/nova-test-if.nv';
+    fs.writeFileSync(tmp, '@if(true) { @p "yes" }', 'utf-8');
+    const out = run(`ast ${tmp}`);
+    assert.ok(out.includes('if_block'), `out=${JSON.stringify(out)}`);
+    fs.unlinkSync(tmp);
+  });
+
+  // ── formatAST: for_block ─────────────────────────────────────
+  it('ast for_block', () => {
+    const tmp = '/tmp/nova-test-for.nv';
+    fs.writeFileSync(tmp, '@for(i in 3) { @p "#{i}" }', 'utf-8');
+    const out = run(`ast ${tmp}`);
+    assert.ok(out.includes('for_block'), `out=${JSON.stringify(out)}`);
+    fs.unlinkSync(tmp);
+  });
+
+  // ── formatAST: use_block ─────────────────────────────────────
+  it('ast use_block', () => {
+    const tmp = '/tmp/nova-test-use.nv';
+    fs.writeFileSync(tmp, '@use "some/module"', 'utf-8');
+    const out = run(`ast ${tmp}`);
+    assert.ok(out.includes('use_block'), `out=${JSON.stringify(out)}`);
+    fs.unlinkSync(tmp);
+  });
+
+  // ── Error path: render error (cli.js:126-127) ───────────────
+  it('error: render error', () => {
+    const tmp = '/tmp/nova-test-render-error.nv';
+    fs.writeFileSync(tmp, '@use "nonexistent-module-for-testing"', 'utf-8');
+    try {
+      run(tmp);
+      assert.fail('should have thrown');
+    } catch (e) {
+      assert.ok(e.stderr.includes('nova:'), `stderr=${JSON.stringify(e.stderr)}`);
+      assert.notEqual(e.status, 0);
+    } finally {
+      if (fs.existsSync(tmp)) fs.unlinkSync(tmp);
+    }
+  });
+
+  // ── formatAST: meta_block (inside @page) ──────────────────────
+  it('ast meta_block', () => {
+    const tmp = '/tmp/nova-test-meta-block.nv';
+    fs.writeFileSync(tmp, '@page { @meta { title: "test" }  @p "hi" }', 'utf-8');
+    const out = run(`ast ${tmp}`);
+    assert.ok(out.includes('meta_block'), `out=${JSON.stringify(out)}`);
+    assert.ok(out.includes('"test"'), `out=${JSON.stringify(out)}`);
+    fs.unlinkSync(tmp);
+  });
+
+  // ── No args shows short help (cli-help.js:166-169) ───────────
+  it('no args shows short help', () => {
+    try {
+      execSync(`node ${nova}`, {
+        cwd: path.join(__dirname, '..'),
+        encoding: 'utf-8',
+        stdio: ['pipe', 'pipe', 'pipe'],
+      });
+      assert.fail('should have thrown');
+    } catch (e) {
+      assert.ok(e.stderr.includes('Usage:'), `stderr=${JSON.stringify(e.stderr)}`);
+      assert.notEqual(e.status, 0);
+    }
+  });
+
+  // ── Extra arg in build (cli-cmds.js:87) ─────────────────────
+  it('build with extra arg', () => {
+    const outPath = '/tmp/nova-test-extra.html';
+    run(`build examples/builtins.nv --output ${outPath} extra_arg`);
+    assert.ok(fs.existsSync(outPath));
+    fs.unlinkSync(outPath);
+  });
+
+  // ── Default render with -i override (cli.js:114-120) ────────
+  it('render with -i override', () => {
+    const out = run('examples/math.nv -i examples/builtins.nv');
+    assert.ok(out.includes('Builtins'), `out=${JSON.stringify(out.slice(0, 200))}`);
+  });
+
+  // ── Default render with extra non-flag arg (cli.js:118) ─────
+  it('render with extra arg', () => {
+    const out = run('examples/builtins.nv extra -i examples/math.nv');
+    assert.ok(out.includes('<!DOCTYPE html>'), `out=${JSON.stringify(out.slice(0, 200))}`);
+  });
 });
