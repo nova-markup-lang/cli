@@ -637,4 +637,35 @@ describe("Integration", () => {
     const tex = renderLatex(doc);
     assert.ok(tex.includes('\\cite{knuth}'));
   });
+
+  it('render html meta block inside container', () => {
+    const src = '@div { @meta { key: val } }';
+    const tokens = tokenize(src);
+    const ast = parse(tokens, src);
+    const doc = interpret(ast);
+    const html = render(doc);
+    assert.ok(html.includes('nova-meta'));
+    assert.ok(html.includes('key'));
+    assert.ok(html.includes('val'));
+  });
+
+  it('render html paragraph with braced text children', () => {
+    const src = '@p text @em{hi} { "child" }';
+    const tokens = tokenize(src);
+    const ast = parse(tokens, src);
+    const doc = interpret(ast);
+    const html = render(doc);
+    assert.ok(html.includes('text'));
+    assert.ok(html.includes('<em>hi</em>'));
+    assert.ok(html.includes('child'));
+  });
+
+  it('render html toc entry without id', () => {
+    const src = '@toc\n@section { @title "No ID" @p body }';
+    const tokens = tokenize(src);
+    const ast = parse(tokens, src);
+    const doc = interpret(ast);
+    const html = render(doc);
+    assert.ok(html.includes('No ID'));
+  });
 });
