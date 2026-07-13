@@ -415,4 +415,149 @@ describe("Interpreter", () => {
     assert.ok(html.includes('second'));
     assert.ok(html.includes('nova-multi'));
   });
+
+  // === expr-parser.js coverage ===
+
+  it('expr if condition true', () => {
+    const html = renderStr('@p #{if(true, "yes", "no")}');
+    assert.ok(html.includes('>yes<'));
+    assert.ok(!html.includes('>no<'));
+  });
+
+  it('expr if condition false', () => {
+    const html = renderStr('@p #{if(false, "yes", "no")}');
+    assert.ok(html.includes('>no<'));
+    assert.ok(!html.includes('>yes<'));
+  });
+
+  it('expr in list membership', () => {
+    const html = renderStr('@for(x in a, b) { @p #{x in [a, b]} }');
+    assert.ok(html.includes('>true<'));
+    assert.ok(!html.includes('>false<'));
+  });
+
+  it('expr not in list membership', () => {
+    const html = renderStr('@for(x in a, b) { @p #{x not in [c, d]} }');
+    assert.ok(html.includes('>true<'));
+  });
+
+  it('expr in list with string items', () => {
+    const html = renderStr('@for(x in a, b) { @p #{x in ["a", "b"]} }');
+    assert.ok(html.includes('>true<'));
+  });
+
+  it('expr eq matching value', () => {
+    const html = renderStr('@for(x in hello) { @p #{x == "hello"} }');
+    assert.ok(html.includes('>true<'));
+  });
+
+  it('expr eq string comparison', () => {
+    const html = renderStr('@for(x in hello, world) { @p #{x == "hello"} }');
+    assert.ok(html.includes('>true<'));
+    assert.ok(html.includes('>false<'));
+  });
+
+  it('expr eq false result', () => {
+    const html = renderStr('@for(x in a, b) { @p #{x == y} }');
+    assert.ok(html.includes('>false<'));
+  });
+
+  it('expr in list with bool and null items', () => {
+    const html = renderStr('@for(x in a) { @p #{x in [true, false, null]} }');
+    assert.ok(html.includes('>false<'));
+  });
+
+  // === cond-parser.js coverage ===
+
+  it('cond comparison == inside @for', () => {
+    const html = renderStr('@for(x in 6) { @if(x == 5) { @p found } }');
+    assert.ok(html.includes('>found<'));
+  });
+
+  it('cond comparison != inside @for', () => {
+    const html = renderStr('@for(x in 6) { @if(x != 5) { @p #{x} } @else { @p eq } }');
+    assert.ok(html.includes('>0<'));
+    assert.ok(html.includes('>eq<'));
+  });
+
+  it('cond number literal', () => {
+    const html = renderStr('@if(42) { @p shown }');
+    assert.ok(html.includes('>shown<'));
+  });
+
+  it('cond unknown command fallback', () => {
+    const html = renderStr('@if(@unknown()) { @p shown } @else { @p hidden }');
+    assert.ok(html.includes('>hidden<'));
+  });
+
+  it('cond parenthesized expression', () => {
+    const html = renderStr('@if((true)) { @p shown }');
+    assert.ok(html.includes('>shown<'));
+  });
+
+  it('cond undefined ident lookup', () => {
+    const html = renderStr('@if(undefinedVar) { @p shown } @else { @p hidden }');
+    assert.ok(html.includes('>hidden<'));
+  });
+
+  it('cond defined with non-ident throws', () => {
+    assert.throws(() => renderStr('@if(@defined(123)) { @p shown }'));
+  });
+
+  it('cond text token primary', () => {
+    const html = renderStr('@if(%) { @p shown }');
+    assert.ok(html.includes('>shown<'));
+  });
+
+  it('cond eof primary', () => {
+    const { CondParser } = require('../lib/cond-parser');
+    const p = new CondParser(
+      [{ type: 'eof', value: '' }],
+      { has: () => false, get: () => null }
+    );
+    assert.strictEqual(p.parse(), true);
+  });
+
+  it('cond unknown token fallback in primary', () => {
+    const html = renderStr('@if(+) { @p shown } @else { @p hidden }');
+    assert.ok(html.includes('>hidden<'));
+  });
+
+  it('cond defined without parens throws', () => {
+    assert.throws(() => renderStr('@if(@defined) { @p shown }'));
+  });
+
+  // === interpreter-util.js coverage ===
+
+  it('resolveInterpolations nested braces in attribute', () => {
+    const html = renderStr('@p(class: "#{{k:v}}") { text }');
+    assert.ok(html.includes('text'));
+  });
+
+  it('resolveInterpolations resolved expression in attribute', () => {
+    const html = renderStr('@for(x in hello) { @p(class: "item-#{x}") { text } }');
+    assert.ok(html.includes('item-hello'));
+  });
+
+  it('InterpreterError class', () => {
+    const { InterpreterError } = require('../lib/interpreter-util');
+    const err = new InterpreterError('test msg', 10, 20);
+    assert.strictEqual(err.name, 'InterpreterError');
+    assert.ok(err.message.includes('test msg'));
+    assert.ok(err.message.includes('line 10'));
+  });
+
+  it('@use relative path resolves', () => {
+    const fs = require('fs');
+    const path = require('path');
+    const tmpDir = '/tmp/nova-test-modules';
+    fs.mkdirSync(tmpDir, { recursive: true });
+    fs.writeFileSync(path.join(tmpDir, 'helper.nv'), '', 'utf-8');
+    const src = '@use "./helper.nv" @page { @p done }';
+    const tokens = tokenize(src);
+    const ast = parse(tokens, src);
+    const doc = interpret(ast, { baseDir: tmpDir });
+    const html = render(doc);
+    assert.ok(html.includes('done'));
+  });
 });
