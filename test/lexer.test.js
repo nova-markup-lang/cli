@@ -169,4 +169,61 @@ describe("Lexer", () => {
   it("unterminated display math throws", () => {
     assert.throws(() => tokenize('$$unterminated'), /LexerError/);
   });
+
+  it("tokenize handles carriage return", () => {
+    const tokens = tokenize('a\rb');
+    assert.strictEqual(tokens.length, 3);
+    assert.strictEqual(tokens[0].type, "ident");
+    assert.strictEqual(tokens[1].type, "ident");
+    assert.strictEqual(tokens[2].type, "eof");
+  });
+
+  it("tokenize handles control characters", () => {
+    const tokens = tokenize("a\x00b");
+    assert.strictEqual(tokens.length, 3);
+    assert.strictEqual(tokens[0].type, "ident");
+    assert.strictEqual(tokens[1].type, "text");
+    assert.strictEqual(tokens[2].type, "eof");
+  });
+
+  it("tokenize emits dedent at end of nested block", () => {
+    const tokens = tokenize("@div {\n  @p hi\n}");
+    const types = tokens.map(t => t.type);
+    assert.ok(types.includes("dedent"));
+  });
+
+  it("tokenize dedents at EOF for unclosed indented block", () => {
+    const tokens = tokenize("@div {\n  @p hi");
+    const types = tokens.map(t => t.type);
+    assert.ok(types.includes("dedent"));
+  });
+
+  it("tokenize handles non-ASCII combining marks", () => {
+    const tokens = tokenize("a\u0300b");
+    assert.strictEqual(tokens.length, 3);
+    assert.strictEqual(tokens[0].type, "ident");
+    assert.strictEqual(tokens[1].type, "text");
+    assert.strictEqual(tokens[2].type, "eof");
+  });
+
+  it("tokenize parses regex after operators", () => {
+    const tokens = tokenize("(/regex/)");
+    assert.strictEqual(tokens.length, 4);
+    assert.strictEqual(tokens[1].type, "text");
+    assert.strictEqual(tokens[1].value, "/regex/");
+  });
+
+  it("tokenize handles signed numbers", () => {
+    const tokens = tokenize("+1 -2");
+    assert.strictEqual(tokens[0].type, "number");
+    assert.strictEqual(tokens[0].value, "+1");
+    assert.strictEqual(tokens[1].type, "number");
+    assert.strictEqual(tokens[1].value, "-2");
+  });
+
+  it("tokenize handles raw newlines inside strings", () => {
+    const tokens = tokenize('"hello\nworld"');
+    assert.strictEqual(tokens[0].type, "string");
+    assert.strictEqual(tokens[0].value, "hello\nworld");
+  });
 });
