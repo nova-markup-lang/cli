@@ -1,0 +1,102 @@
+// ============================================================
+// Nova schema/graphql -- GraphQL schema definitions
+// ============================================================
+
+@def gql-schema(name, @body) {
+    @div(style: "margin: 12px 0; padding: 12px; border: 1px solid #e0e0e0; border-radius: 6px;") {
+        @strong(style: "color: #e535ab;"){ schema #{name} }
+        @body
+    }
+}
+
+@def gql-type(name, kind: String = "type", @body) {
+    @div(style: "padding: 8px 0; margin: 8px 0; border-left: 3px solid #e535ab; padding-left: 12px;") {
+        @code(style: "font-weight: bold; color: #333;"){ #{kind} #{name} }
+        @body
+    }
+}
+
+@def gql-field(name, type, args: null) {
+    @div(style: "padding: 2px 0; font-family: monospace;") {
+        @span(style: "color: #1565c0;"){ #{name} }
+        @span(style: "color: #888;"){ : #{type} }
+        @if(args) {
+            @span(style: "color: #666; font-size: 0.85em;"){ (#{args}) }
+        }
+    }
+}
+
+@def gql-input(name, @body) {
+    @gql-type(name, kind: "input", @body)
+}
+
+@def gql-enum(name, values) {
+    @div(style: "padding: 8px 0; margin: 8px 0; border-left: 3px solid #e535ab; padding-left: 12px;") {
+        @code(style: "font-weight: bold; color: #333;"){ enum #{name} }
+        @for(v in values) {
+            @div(style: "padding: 2px 0; font-family: monospace; color: #4caf50;"){ #{v} }
+        }
+    }
+}
+
+@def gql-union(name, types) {
+    @div(style: "padding: 8px 0; margin: 8px 0; border-left: 3px solid #e535ab; padding-left: 12px;") {
+        @code(style: "font-weight: bold; color: #333;"){ union #{name} }
+        @code(style: "color: #888;"){ = #{types} }
+    }
+}
+
+@def gql-interface(name, @body) {
+    @gql-type(name, kind: "interface", @body)
+}
+
+@def gql-query(name, @body) {
+    @div(style: "margin: 8px 0; padding: 8px; background: #f3e5f5; border-radius: 4px;") {
+        @strong(style: "color: #7b1fa2;"){ Query: #{name} }
+        @body
+    }
+}
+
+@def gql-mutation(name, @body) {
+    @div(style: "margin: 8px 0; padding: 8px; background: #e8f5e9; border-radius: 4px;") {
+        @strong(style: "color: #2e7d32;"){ Mutation: #{name} }
+        @body
+    }
+}
+
+@def gql-subscription(name, @body) {
+    @div(style: "margin: 8px 0; padding: 8px; background: #e3f2fd; border-radius: 4px;") {
+        @strong(style: "color: #1565c0;"){ Subscription: #{name} }
+        @body
+    }
+}
+
+@def gql-directive(name, locations, args: null) {
+    @div(style: "padding: 4px 0; font-family: monospace; color: #888;") {
+        @code{ directive @#{name} on #{locations} }
+        @if(args) {
+            @span(style: "color: #666; font-size: 0.85em;"){ (#{args}) }
+        }
+    }
+}
+
+@schema(GQLField) {
+    name: String @1
+    type: String @2
+    args: String @3 = "[]"
+    deprecated: Bool @4 = false
+}
+
+@schema(GQLType) {
+    name: String @1
+    kind: String @2 = "object"
+    fields: List<GQLField> @3
+    interfaces: String @4 = "[]"
+}
+
+@schema(GQLSchema) {
+    query: String @1 = "Query"
+    mutation: String @2
+    subscription: String @3
+    types: List<GQLType> @4
+}

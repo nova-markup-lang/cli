@@ -1,0 +1,167 @@
+@def label(text, for: String = "", required: Bool = false, size: String = "0.9em", color: String = "#333") {
+    @if(for) {
+        <label for="#{for}" style="display: block; font-size: #{size}; color: #{color}; font-weight: 500; margin-bottom: 4px;">
+            #{text}
+            @if(required) { @span(style: "color: #d73a49; margin-left: 2px;") { * } }
+        </label>
+    }
+    @else {
+        <label style="display: block; font-size: #{size}; color: #{color}; font-weight: 500; margin-bottom: 4px;">
+            #{text}
+            @if(required) { @span(style: "color: #d73a49; margin-left: 2px;") { * } }
+        </label>
+    }
+}
+
+@def input(name: String = "", type: String = "text", value: String = "", placeholder: String = "", required: Bool = false, disabled: Bool = false, width: String = "100%", padding: String = "8px 12px", border-color: String = "#d0d0d0", rounded: String = "6px", font-size: String = "1em") {
+    @if(disabled) {
+        <input type="#{type}" name="#{name}" value="#{value}" placeholder="#{placeholder}" required="#{required}" disabled style="width: #{width}; padding: #{padding}; border: 1px solid #{border-color}; border-radius: #{rounded}; font-size: #{font-size}; background: #f5f5f5; color: #999; outline: none; box-sizing: border-box;">
+    }
+    @else {
+        <input type="#{type}" name="#{name}" value="#{value}" placeholder="#{placeholder}" required="#{required}" style="width: #{width}; padding: #{padding}; border: 1px solid #{border-color}; border-radius: #{rounded}; font-size: #{font-size}; outline: none; box-sizing: border-box; transition: border-color 0.2s;">
+    }
+}
+
+@def textarea(name: String = "", value: String = "", placeholder: String = "", rows: String = "4", required: Bool = false, disabled: Bool = false, width: String = "100%", padding: String = "8px 12px", border-color: String = "#d0d0d0", rounded: String = "6px", font-size: String = "1em") {
+    @if(disabled) {
+        <textarea name="#{name}" placeholder="#{placeholder}" rows="#{rows}" required="#{required}" disabled style="width: #{width}; padding: #{padding}; border: 1px solid #{border-color}; border-radius: #{rounded}; font-size: #{font-size}; resize: vertical; background: #f5f5f5; color: #999; outline: none; box-sizing: border-box; font-family: inherit;">#{value}</textarea>
+    }
+    @else {
+        <textarea name="#{name}" placeholder="#{placeholder}" rows="#{rows}" required="#{required}" style="width: #{width}; padding: #{padding}; border: 1px solid #{border-color}; border-radius: #{rounded}; font-size: #{font-size}; resize: vertical; outline: none; box-sizing: border-box; font-family: inherit; transition: border-color 0.2s;">#{value}</textarea>
+    }
+}
+
+@def select(name: String = "", @body, value: String = "", required: Bool = false, disabled: Bool = false, width: String = "100%", padding: String = "8px 12px", border-color: String = "#d0d0d0", rounded: String = "6px", font-size: String = "1em") {
+    @if(disabled) {
+        <select name="#{name}" required="#{required}" disabled style="width: #{width}; padding: #{padding}; border: 1px solid #{border-color}; border-radius: #{rounded}; font-size: #{font-size}; background: #f5f5f5; color: #999; outline: none; box-sizing: border-box;">
+            #{@body}
+        </select>
+    }
+    @else {
+        <select name="#{name}" required="#{required}" style="width: #{width}; padding: #{padding}; border: 1px solid #{border-color}; border-radius: #{rounded}; font-size: #{font-size}; background: #fff; outline: none; box-sizing: border-box; transition: border-color 0.2s;">
+            #{@body}
+        </select>
+    }
+}
+
+@def option(text, value: String = "", selected: Bool = false) {
+    @if(selected) {
+        <option value="#{value}" selected>#{text}</option>
+    }
+    @else {
+        <option value="#{value}">#{text}</option>
+    }
+}
+
+@def optgroup(label: String = "", @body) {
+    <optgroup label="#{label}">
+        #{@body}
+    </optgroup>
+}
+
+@def checkbox(name: String = "", label: String = "", checked: Bool = false, disabled: Bool = false) {
+    <label style="display: inline-flex; align-items: center; gap: 6px; cursor: #{if(disabled, "not-allowed", "pointer")};">
+        @if(disabled) {
+            <input type="checkbox" name="#{name}" checked="#{checked}" disabled style="width: 16px; height: 16px; accent-color: #0366d6;">
+        }
+        @else {
+            <input type="checkbox" name="#{name}" checked="#{checked}" style="width: 16px; height: 16px; accent-color: #0366d6;">
+        }
+        @if(label) {
+            @span(style: "font-size: 0.9em; color: #{if(disabled, "#999", "#333")};") { #{label} }
+        }
+    </label>
+}
+
+@def radio(name: String = "", label: String = "", value: String = "", checked: Bool = false, disabled: Bool = false) {
+    <label style="display: inline-flex; align-items: center; gap: 6px; cursor: #{if(disabled, "not-allowed", "pointer")};">
+        @if(disabled) {
+            <input type="radio" name="#{name}" value="#{value}" checked="#{checked}" disabled style="width: 16px; height: 16px; accent-color: #0366d6;">
+        }
+        @else {
+            <input type="radio" name="#{name}" value="#{value}" checked="#{checked}" style="width: 16px; height: 16px; accent-color: #0366d6;">
+        }
+        @if(label) {
+            @span(style: "font-size: 0.9em; color: #{if(disabled, "#999", "#333")};") { #{label} }
+        }
+    </label>
+}
+
+@def toggle(name: String = "", label: String = "", checked: Bool = false, disabled: Bool = false) {
+    <label style="display: inline-flex; align-items: center; gap: 8px; cursor: #{if(disabled, "not-allowed", "pointer")};">
+        @if(checked) {
+            <input type="checkbox" name="#{name}" checked="#{checked}" #{if(disabled, "disabled", "")} style="display: none;">
+            @span(style: "width: 36px; height: 20px; background: #{if(disabled, "#b3d4fc", "#0366d6")}; border-radius: 10px; position: relative; transition: background 0.2s; display: inline-block;") {
+                @span(style: "width: 16px; height: 16px; background: #fff; border-radius: 50%; position: absolute; top: 2px; right: 2px; transition: right 0.2s;")
+            }
+        }
+        @else {
+            <input type="checkbox" name="#{name}" #{if(disabled, "disabled", "")} style="display: none;">
+            @span(style: "width: 36px; height: 20px; background: #{if(disabled, "#ddd", "#ccc")}; border-radius: 10px; position: relative; transition: background 0.2s; display: inline-block;") {
+                @span(style: "width: 16px; height: 16px; background: #fff; border-radius: 50%; position: absolute; top: 2px; left: 2px; transition: left 0.2s;")
+            }
+        }
+        @if(label) { @span(style: "font-size: 0.9em; color: #{if(disabled, "#999", "#333")};") { #{label} } }
+    </label>
+}
+
+@def button(text, type: String = "button", variant: String = "primary", size: String = "md", disabled: Bool = false, width: String = "auto") {
+    @if(disabled) {
+        <button type="#{type}" disabled style="padding: #{if(size == "sm", "4px 8px", if(size == "lg", "12px 24px", "8px 16px"))}; font-size: #{if(size == "sm", "0.85em", if(size == "lg", "1.15em", "1em"))}; color: #{if(variant == "primary", "#fff", if(variant == "secondary", "#333", if(variant == "danger", "#fff", if(variant == "success", "#fff", if(variant == "warning", "#333", if(variant == "ghost", "#333", "#fff")))))}; background: #{if(variant == "primary", "#0366d6", if(variant == "secondary", "#e0e0e0", if(variant == "danger", "#d73a49", if(variant == "success", "#28a745", if(variant == "warning", "#ffd33d", if(variant == "ghost", "transparent", variant)))))}; border: none; border-radius: 6px; cursor: not-allowed; opacity: 0.6; width: #{width}; font-weight: 500;">#{text}</button>
+    }
+    @else {
+        <button type="#{type}" style="padding: #{if(size == "sm", "4px 8px", if(size == "lg", "12px 24px", "8px 16px"))}; font-size: #{if(size == "sm", "0.85em", if(size == "lg", "1.15em", "1em"))}; color: #{if(variant == "primary", "#fff", if(variant == "secondary", "#333", if(variant == "danger", "#fff", if(variant == "success", "#fff", if(variant == "warning", "#333", if(variant == "ghost", "#333", "#fff")))))}; background: #{if(variant == "primary", "#0366d6", if(variant == "secondary", "#e0e0e0", if(variant == "danger", "#d73a49", if(variant == "success", "#28a745", if(variant == "warning", "#ffd33d", if(variant == "ghost", "transparent", variant)))))}; border: none; border-radius: 6px; cursor: pointer; width: #{width}; font-weight: 500;">#{text}</button>
+    }
+}
+
+@def button-group(@body, spacing: String = "0", direction: String = "row") {
+    @if(direction == "column") {
+        @div(style: "display: flex; flex-direction: column; gap: #{spacing};") {
+            #{@body}
+        }
+    }
+    @else {
+        @div(style: "display: flex; flex-direction: row; gap: #{spacing};") {
+            #{@body}
+        }
+    }
+}
+
+@def field(@body, label: String = "", help: String = "", error: String = "", required: Bool = false) {
+    @div(style: "margin-bottom: 1rem;") {
+        @if(label) {
+            @label(text: "#{label}", required: "#{required}")
+        }
+        @body
+        @if(help) {
+            @small-text(content: help, size: "0.8em")
+        }
+        @if(error) {
+            @small-text(content: error, color: "#d73a49", size: "0.8em")
+        }
+    }
+}
+
+@def form(@body, action: String = "", method: String = "post", width: String = "100%", max-width: String = "480px") {
+    <form action="#{action}" method="#{method}" style="width: #{width}; max-width: #{max-width};">
+        @stack {
+            @body
+        }
+    </form>
+}
+
+@def search-input(name: String = "", value: String = "", placeholder: String = "Search...", width: String = "100%") {
+    <div style="position: relative; display: inline-block; width: #{width};">
+        @span(style: "position: absolute; left: 10px; top: 50%; transform: translateY(-50%); color: #999; font-size: 0.9em;") { 🔍 }
+        <input type="search" name="#{name}" value="#{value}" placeholder="#{placeholder}" style="width: 100%; padding: 8px 12px 8px 32px; border: 1px solid #d0d0d0; border-radius: 20px; font-size: 1em; outline: none; box-sizing: border-box;">
+    </div>
+}
+
+@def file-input(name: String = "", accept: String = "", multiple: Bool = false) {
+    @if(multiple) {
+        <input type="file" name="#{name}" accept="#{accept}" multiple style="padding: 8px; border: 1px dashed #d0d0d0; border-radius: 6px; width: 100%; box-sizing: border-box;">
+    }
+    @else {
+        <input type="file" name="#{name}" accept="#{accept}" style="padding: 8px; border: 1px dashed #d0d0d0; border-radius: 6px; width: 100%; box-sizing: border-box;">
+    }
+}

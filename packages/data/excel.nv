@@ -1,0 +1,32 @@
+// ============================================================
+// Nova data/excel -- Excel (.xlsx) loading from files
+// ============================================================
+// Requires xlsx: npm install xlsx
+
+@def data-load-excel(path) {
+    @code{
+        const XLSX = require("xlsx");
+        const wb = XLSX.readFile(#{path});
+        const sheets = {};
+        wb.SheetNames.forEach(name => {
+            sheets[name] = XLSX.utils.sheet_to_json(wb.Sheets[name]);
+        });
+        sheets
+    }
+}
+
+@def data-load-excel-sheet(path, sheet: String = "Sheet1") {
+    @code{
+        const XLSX = require("xlsx");
+        const wb = XLSX.readFile(#{path});
+        XLSX.utils.sheet_to_json(wb.Sheets[#{sheet}])
+    }
+}
+
+@def data-load-excel-range(path, sheet: String = "Sheet1", range: Any = null) {
+    @code{
+        const XLSX = require("xlsx");
+        const wb = XLSX.readFile(#{path});
+        XLSX.utils.sheet_to_json(wb.Sheets[#{sheet}], { range: #{range} })
+    }
+}

@@ -1,0 +1,38 @@
+// ============================================================
+// Nova data/sql -- SQL database querying
+// ============================================================
+// SQLite is built-in. PostgreSQL requires pg, MySQL requires mysql2.
+
+@def data-query-sqlite(dbPath, query, params: Any = null) {
+    @code{
+        const db = require("better-sqlite3")(#{dbPath});
+        const stmt = db.prepare(#{query});
+        #{params} ? stmt.all(...#{params}) : stmt.all()
+    }
+}
+
+@def data-query-sqlite-one(dbPath, query, params: Any = null) {
+    @code{
+        const db = require("better-sqlite3")(#{dbPath});
+        const stmt = db.prepare(#{query});
+        #{params} ? stmt.get(...#{params}) : stmt.get()
+    }
+}
+
+@def data-query-postgres(connStr, query, params: Any = null) {
+    @code{
+        const { Pool } = require("pg");
+        const pool = new Pool({ connectionString: #{connStr} });
+        pool.query(#{query}, #{params} || []).then(r => r.rows)
+    }
+}
+
+@def data-query-mysql(connStr, query, params: Any = null) {
+    @code{
+        const mysql = require("mysql2/promise");
+        const conn = await mysql.createConnection(#{connStr});
+        const [rows] = await conn.execute(#{query}, #{params} || []);
+        conn.end();
+        rows
+    }
+}

@@ -1,0 +1,15 @@
+{
+  "name": "@nova-lang/fs",
+  "version": "0.2.1",
+  "description": "Nova file system library — read, write, copy, move, glob, and path utilities",
+  "license": "MIT",
+  "keywords": ["nova", "filesystem", "fs", "file-io"],
+  "files": ["*.nv", "README.md"],
+  "publishConfig": {
+    "access": "public"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/nova-lang/fs.git"
+  }
+}

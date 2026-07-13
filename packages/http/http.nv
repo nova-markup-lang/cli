@@ -1,0 +1,191 @@
+// ============================================================
+// Nova HTTP client library -- @nova-lang/http
+// ============================================================
+// Usage: @use "nova/http"
+// Provides: fetch-based HTTP client, URL utilities, status helpers
+// ============================================================
+
+// ---- Core request ----
+
+@def http-request(url, opts: Object = {}) {
+    @code{ fetch(#{url}, #{opts}).then(r => r) }
+}
+
+@def http-fetch(url, opts: Object = {}) {
+    @code{ fetch(#{url}, #{opts}) }
+}
+
+// ---- GET ----
+
+@def http-get(url, opts: Object = {}) {
+    @code{ fetch(#{url}, { method: "GET", ...#{opts} }) }
+}
+
+@def http-get-json(url, opts: Object = {}) {
+    @code{ fetch(#{url}, { method: "GET", ...#{opts} }).then(r => r.json()) }
+}
+
+@def http-get-text(url, opts: Object = {}) {
+    @code{ fetch(#{url}, { method: "GET", ...#{opts} }).then(r => r.text()) }
+}
+
+@def http-get-buffer(url, opts: Object = {}) {
+    @code{ fetch(#{url}, { method: "GET", ...#{opts} }).then(r => r.arrayBuffer()) }
+}
+
+// ---- POST ----
+
+@def http-post(url, body, opts: Object = {}) {
+    @code{ fetch(#{url}, { method: "POST", body: #{body}, ...#{opts} }) }
+}
+
+@def http-post-json(url, data, opts: Object = {}) {
+    @code{ fetch(#{url}, { method: "POST", body: JSON.stringify(#{data}), headers: { "Content-Type": "application/json", ...#{opts}?.headers } }) }
+}
+
+@def http-post-form(url, data, opts: Object = {}) {
+    @code{ fetch(#{url}, { method: "POST", body: new URLSearchParams(#{data}), headers: { "Content-Type": "application/x-www-form-urlencoded", ...#{opts}?.headers } }) }
+}
+
+// ---- PUT ----
+
+@def http-put(url, body, opts: Object = {}) {
+    @code{ fetch(#{url}, { method: "PUT", body: #{body}, ...#{opts} }) }
+}
+
+@def http-put-json(url, data, opts: Object = {}) {
+    @code{ fetch(#{url}, { method: "PUT", body: JSON.stringify(#{data}), headers: { "Content-Type": "application/json", ...#{opts}?.headers } }) }
+}
+
+// ---- PATCH ----
+
+@def http-patch(url, body, opts: Object = {}) {
+    @code{ fetch(#{url}, { method: "PATCH", body: #{body}, ...#{opts} }) }
+}
+
+@def http-patch-json(url, data, opts: Object = {}) {
+    @code{ fetch(#{url}, { method: "PATCH", body: JSON.stringify(#{data}), headers: { "Content-Type": "application/json", ...#{opts}?.headers } }) }
+}
+
+// ---- DELETE ----
+
+@def http-delete(url, opts: Object = {}) {
+    @code{ fetch(#{url}, { method: "DELETE", ...#{opts} }) }
+}
+
+@def http-delete-json(url, opts: Object = {}) {
+    @code{ fetch(#{url}, { method: "DELETE", ...#{opts} }).then(r => r.json()) }
+}
+
+// ---- Response helpers ----
+
+@def http-ok(status: Int32 = 200) {
+    @code{ #{status} >= 200 && #{status} < 300 }
+}
+
+@def http-redirect(status: Int32 = 302) {
+    @code{ #{status} >= 300 && #{status} < 400 }
+}
+
+@def http-client-error(status: Int32 = 404) {
+    @code{ #{status} >= 400 && #{status} < 500 }
+}
+
+@def http-server-error(status: Int32 = 500) {
+    @code{ #{status} >= 500 && #{status} < 600 }
+}
+
+@def http-status-text(status: Int32 = 200) {
+    @code{
+        ({
+            100: "Continue", 101: "Switching Protocols",
+            200: "OK", 201: "Created", 204: "No Content",
+            301: "Moved Permanently", 302: "Found", 304: "Not Modified",
+            400: "Bad Request", 401: "Unauthorized", 403: "Forbidden",
+            404: "Not Found", 405: "Method Not Allowed", 409: "Conflict",
+            429: "Too Many Requests",
+            500: "Internal Server Error", 502: "Bad Gateway",
+            503: "Service Unavailable", 504: "Gateway Timeout"
+        })[#{status}] ?? "Unknown"
+    }
+}
+
+// ---- Headers ----
+
+@def http-headers(headers: Object = {}) {
+    @code{ new Headers(#{headers}) }
+}
+
+@def http-header-get(headers, name) {
+    @code{ #{headers}?.get?.(#{name}) }
+}
+
+@def http-header-set(headers, name, value) {
+    @code{ #{headers}?.set?.(#{name}, #{value}) }
+}
+
+@def http-header-has(headers, name) {
+    @code{ #{headers}?.has?.(#{name}) }
+}
+
+@def http-header-delete(headers, name) {
+    @code{ #{headers}?.delete?.(#{name}) }
+}
+
+// ---- URL ----
+
+@def http-url-parse(url) {
+    @code{ new URL(#{url}) }
+}
+
+@def http-url-encode(str) {
+    @code{ encodeURIComponent(#{str}) }
+}
+
+@def http-url-decode(str) {
+    @code{ decodeURIComponent(#{str}) }
+}
+
+@def http-url-params(params: Object = {}) {
+    @code{ new URLSearchParams(#{params}) }
+}
+
+@def http-url-params-string(params: Object = {}) {
+    @code{ new URLSearchParams(#{params}).toString() }
+}
+
+@def http-url-join(base, path) {
+    @code{ new URL(#{path}, #{base}).href }
+}
+
+@def http-url-query(url, params: Object = {}) {
+    @code{ const u = new URL(#{url}); for (const [k, v] of Object.entries(#{params})) u.searchParams.set(k, v); u.href }
+}
+
+// ---- Content type detection ----
+
+@def http-is-json(headers) {
+    @code{ #{headers}?.get?.("content-type")?.includes?.("application/json") }
+}
+
+@def http-is-form(headers) {
+    @code{ #{headers}?.get?.("content-type")?.includes?.("application/x-www-form-urlencoded") }
+}
+
+@def http-is-html(headers) {
+    @code{ #{headers}?.get?.("content-type")?.includes?.("text/html") }
+}
+
+// ---- Auth ----
+
+@def http-basic-auth(username, password) {
+    @code{ "Basic " + Buffer.from(#{username} + ":" + #{password}).toString("base64") }
+}
+
+@def http-bearer-auth(token) {
+    @code{ "Bearer " + #{token} }
+}
+
+@def http-auth-header(scheme: String = "Bearer", credentials) {
+    @code{ { "Authorization": #{scheme} + " " + #{credentials} } }
+}

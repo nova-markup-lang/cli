@@ -1,0 +1,15 @@
+{
+  "name": "@nova-lang/data",
+  "version": "0.1.0",
+  "description": "Nova data library — load CSV, JSON, YAML, Excel, SQL; transform and analyze data",
+  "license": "MIT",
+  "keywords": ["nova", "data", "csv", "json", "yaml", "excel", "sql", "etl"],
+  "files": ["*.nv", "README.md"],
+  "publishConfig": {
+    "access": "public"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/nova-lang/data.git"
+  }
+}

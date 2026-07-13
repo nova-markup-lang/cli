@@ -1,0 +1,67 @@
+// ============================================================
+// Nova std/io -- I/O, file, and data format utilities
+// ============================================================
+
+@def csv-parse(text, delimiter: String = ",") {
+    @code{ #{text}.split("\\n").map(row => row.split(#{delimiter})) }
+}
+
+@def csv-stringify(rows, delimiter: String = ",") {
+    @code{ #{rows}.map(row => row.join(#{delimiter})).join("\\n") }
+}
+
+@def csv-headers(csv) {
+    @code{ #{csv}[0] }
+}
+
+@def csv-rows(csv) {
+    @code{ #{csv}.slice(1) }
+}
+
+@def csv-column(csv, col) {
+    @code{ #{csv}.slice(1).map(row => row[#{col}]) }
+}
+
+@def tsv-parse(text) {
+    @csv-parse(text, delimiter: "\\t")
+}
+
+@def tsv-stringify(rows) {
+    @csv-stringify(rows, delimiter: "\\t")
+}
+
+@def read-file(path) {
+    @code{ /* read: #{path} */ }
+}
+
+@def write-file(path, content) {
+    @code{ /* write: #{path} */ }
+}
+
+@def base64-encode(s) {
+    @code{ btoa(unescape(encodeURIComponent(#{s}))) }
+}
+
+@def base64-decode(s) {
+    @code{ decodeURIComponent(escape(atob(#{s}))) }
+}
+
+@def url-encode(s) {
+    @code{ encodeURIComponent(#{s}) }
+}
+
+@def url-decode(s) {
+    @code{ decodeURIComponent(#{s}) }
+}
+
+@def hex-encode(s) {
+    @code{ Array.from(new TextEncoder().encode(#{s})).map(b => b.toString(16).padStart(2, "0")).join("") }
+}
+
+@def hex-decode(s) {
+    @code{ decodeURIComponent(#{s}.replace(/(..)/g, "%$1")) }
+}
+
+@def yaml-inline(obj) {
+    @code{ #{JSON.stringify(obj)} }
+}

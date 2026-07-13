@@ -1,0 +1,160 @@
+@use "nova/ui"
+
+@meta {
+    title: "UI Components Test"
+    date: 2026-06-28
+}
+
+@page {
+    @title "Nova UI Components Test"
+
+    @section {
+        @title "Layout"
+        @container {
+            @p "Container with body content"
+        }
+        @row {
+            @col(span: "6") { @p "Column 1" }
+            @col(span: "6") { @p "Column 2" }
+        }
+        @grid(cols: "3") {
+            @div { @p "Grid Item 1" }
+            @div { @p "Grid Item 2" }
+            @div { @p "Grid Item 3" }
+        }
+        @stack {
+            @p "Stack item 1"
+            @p "Stack item 2"
+        }
+        @divider(label: "Section Break")
+        @box(padding: "1rem", border: true, rounded: "8px") {
+            @p "Boxed content with border"
+        }
+    }
+
+    @section {
+        @title "Typography"
+        @heading(text: "Heading 1", level: "1")
+        @heading(text: "Heading 2", level: "2")
+        @heading(text: "Heading 3", level: "3")
+        @text(content: "Regular paragraph text", size: "1em")
+        @small-text(content: "Small note text")
+        @link(text: "Click Here", href: "https://example.com")
+        @code-inline(code: "const x = 42;")
+        @code-block(code: "function hello() {\n  return 'world';\n}", lang: "javascript")
+        @blockquote {
+            @p "This is a blockquote citation"
+        }
+        @mark(text: "highlighted text")
+        @kbd(keys: "Ctrl+S")
+    }
+
+    @section {
+        @title "Form"
+        @form {
+            @field(label: "Name", required: true) {
+                @input(name: "name", placeholder: "Enter your name")
+            }
+            @field(label: "Message") {
+                @textarea(name: "msg", placeholder: "Your message")
+            }
+            @field(label: "Country") {
+                @select(name: "country") {
+                    @option(text: "Select...", value: "")
+                    @option(text: "US", value: "us")
+                    @option(text: "UK", value: "uk")
+                }
+            }
+            @checkbox(name: "agree", label: "I agree to terms")
+            @radio(name: "gender", label: "Male", value: "m")
+            @radio(name: "gender", label: "Female", value: "f")
+            @toggle(label: "Enable notifications")
+            @button(text: "Submit", variant: "primary")
+            @button(text: "Cancel", variant: "ghost")
+            @button-group {
+                @button(text: "Save", variant: "primary")
+                @button(text: "Delete", variant: "danger")
+            }
+        }
+    }
+
+    @section {
+        @title "Feedback"
+        @alert(level: "info") { @p "This is an info alert" }
+        @alert(level: "success") { @p "Operation completed successfully" }
+        @alert(level: "warning") { @p "Please check your input" }
+        @alert(level: "error") { @p "An error occurred" }
+        @badge(text: "New", variant: "primary")
+        @badge(text: "Success", variant: "success")
+        @badge(text: "Danger", variant: "danger")
+        @pill(text: "Featured")
+        @p "Loading: @spinner(size: \"16px\")"
+        @progress(value: "65", show-label: true)
+        @skeleton(width: "100%", height: "20px")
+        @skeleton-card(lines: "4")
+    }
+
+    @section {
+        @title "Navigation"
+        @navbar(brand: "MyApp") {
+            @nav-link(text: "Home", href: "/", active: true)
+            @nav-link(text: "About", href: "/about")
+            @nav-link(text: "Contact", href: "/contact")
+        }
+        @breadcrumb {
+            @crumb(text: "Home", href: "/")
+            @crumb(text: "Docs", href: "/docs")
+            @crumb(text: "API", active: true)
+        }
+        @menu {
+            @menu-item(text: "Dashboard", icon: "📊", active: true)
+            @menu-item(text: "Settings", icon: "⚙️")
+            @menu-item(text: "Profile", icon: "👤")
+        }
+        @pagination(current: "3", total: "5") {
+            @page-btn(text: "←", href: "/page/2")
+            @page-btn(text: "1", href: "/page/1")
+            @page-btn(text: "2", href: "/page/2")
+            @page-btn(text: "3", active: true)
+            @page-btn(text: "4", href: "/page/4")
+            @page-btn(text: "5", href: "/page/5")
+            @page-btn(text: "→", href: "/page/4")
+        }
+    }
+
+    @section {
+        @title "Media"
+        @figure(caption: "Sample placeholder image") {
+            @img(src: "https://via.placeholder.com/300", alt: "placeholder", width: "300", rounded: "8px")
+        }
+        @avatar(name: "John Doe", size: "48px")
+        @avatar(name: "Jane Smith", size: "48px")
+    }
+
+    @section {
+        @title "Surface"
+        @card(title: "Card Title", subtitle: "Card subtitle") {
+            @p "This is the card body content."
+        }
+        @panel(title: "Panel Title", variant: "primary") {
+            @p "Panel body content here."
+        }
+        @well {
+            @p "This is a well/callout box."
+        }
+        @section(title: "Nested Section") {
+            @p "Content inside a section component."
+        }
+        @accordion {
+            @accordion-item(title: "Section 1", open: true) {
+                @p "Content for section 1"
+            }
+            @accordion-item(title: "Section 2") {
+                @p "Content for section 2"
+            }
+        }
+        @tooltip(text: "Helpful tip") {
+            @span "Hover me"
+        }
+    }
+}

@@ -1,0 +1,58 @@
+// ============================================================
+// Nova schema/types -- foundational type definitions
+// ============================================================
+
+// ---- Integer Types ----
+@schema(Int8) { min: Int64 @1 = -128; max: Int64 @2 = 127; size: Int32 @3 = 1 }
+@schema(Int16) { min: Int64 @1 = -32768; max: Int64 @2 = 32767; size: Int32 @3 = 2 }
+@schema(Int32) { min: Int64 @1 = -2147483648; max: Int64 @2 = 2147483647; size: Int32 @3 = 4 }
+@schema(Int64) { min: Int64 @1 = -9223372036854775808; max: Int64 @2 = 9223372036854775807; size: Int32 @3 = 8 }
+@schema(UInt8) { min: UInt64 @1 = 0; max: UInt64 @2 = 255; size: Int32 @3 = 1 }
+@schema(UInt16) { min: UInt64 @1 = 0; max: UInt64 @2 = 65535; size: Int32 @3 = 2 }
+@schema(UInt32) { min: UInt64 @1 = 0; max: UInt64 @2 = 4294967295; size: Int32 @3 = 4 }
+@schema(UInt64) { min: UInt64 @1 = 0; max: UInt64 @2 = 18446744073709551615; size: Int32 @3 = 8 }
+
+// ---- Float Types ----
+@schema(Float32) { size: Int32 @1 = 4; precision: Int32 @2 = 7 }
+@schema(Float64) { size: Int32 @1 = 8; precision: Int32 @2 = 15 }
+
+// ---- String Types ----
+@schema(String) { encoding: String @1 = "utf-8" }
+@schema(Char) { size: Int32 @1 = 1 }
+
+// ---- Boolean ----
+@schema(Bool) { true-value: String @1 = "true"; false-value: String @2 = "false" }
+
+// ---- Binary ----
+@schema(Bytes) { encoding: String @1 = "base64" }
+
+// ---- Temporal ----
+@schema(Date) { format: String @1 = "YYYY-MM-DD" }
+@schema(Time) { format: String @1 = "HH:mm:ss" }
+@schema(DateTime) { format: String @1 = "ISO8601"; timezone: String @2 = "UTC" }
+@schema(Duration) { unit: String @1 = "seconds" }
+
+// ---- Special ----
+@schema(Any) { description: String @1 = "any type" }
+@schema(Void) { description: String @1 = "no return value" }
+@schema(Nullable) { inner: String @1 = "Any" }
+@schema(Optional) { inner: String @1 = "Any"; default: Any @2 = null }
+
+// ---- Collection Types ----
+@schema(Array) { item-type: String @1 = "Any" }
+@schema(List) { item-type: String @1 = "Any" }
+@schema(Set) { item-type: String @1 = "Any" }
+@schema(Map) { key-type: String @1 = "String"; value-type: String @2 = "Any" }
+@schema(Tuple) { types: String @1 = "[]" }
+
+// ---- Network Types ----
+@schema(URL) { protocol: String @1 = "https" }
+@schema(Email) { format: String @1 = "user@domain" }
+@schema(IP) { version: Int32 @1 = 4 }
+@schema(Phone) { format: String @1 = "E.164" }
+
+// ---- Geometry ----
+@schema(Point) { x: Float64 @1 = 0; y: Float64 @2 = 0 }
+@schema(Rect) { x: Float64 @1 = 0; y: Float64 @2 = 0; width: Float64 @3 = 0; height: Float64 @4 = 0 }
+@schema(Size) { width: Float64 @1 = 0; height: Float64 @2 = 0 }
+@schema(Color) { r: UInt8 @1 = 0; g: UInt8 @2 = 0; b: UInt8 @3 = 0; a: Float32 @4 = 1.0 }

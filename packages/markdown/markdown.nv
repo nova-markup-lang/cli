@@ -1,0 +1,212 @@
+// ============================================================
+// Nova markdown -- Markdown utilities
+// ============================================================
+// Full rendering requires marked: npm install marked
+// Full HTML-to-MD requires turndown: npm install turndown
+
+// ---- Render / Convert ----
+
+@def md-to-html(text) {
+    @code{
+        const { marked } = require("marked");
+        marked(#{text})
+    }
+}
+
+@def md-to-html-gfm(text) {
+    @code{
+        const { marked } = require("marked");
+        marked.setOptions({ gfm: true, breaks: true });
+        marked(#{text})
+    }
+}
+
+@def md-from-html(html) {
+    @code{
+        const TurndownService = require("turndown");
+        const turndown = new TurndownService();
+        turndown.turndown(#{html})
+    }
+}
+
+@def md-render-inline(text) {
+    @code{
+        const { marked } = require("marked");
+        marked.parseInline(#{text})
+    }
+}
+
+@def md-render-file(path) {
+    @md-to-html(fs.readFileSync(#{path}, "utf-8"))
+}
+
+// ---- Table of Contents ----
+
+@def md-toc(text) {
+    @code{
+        const headings = [];
+        #{text}.split("\n").forEach(line => {
+            const match = line.match(/^(#{1,6})\s+(.+)$/);
+            if (match) {
+                headings.push({
+                    level: match[1].length,
+                    text: match[2].trim(),
+                    slug: match[2].trim().toLowerCase().replace(/[^\w]+/g, "-").replace(/^-|-$/g, "")
+                });
+            }
+        });
+        headings
+    }
+}
+
+@def md-toc-html(text, maxLevel: String = "3") {
+    @md-toc(text) @code{
+        const headings = this;
+        let html = "<nav><ul>";
+        let prevLevel = 1;
+        headings.filter(h => h.level <= #{maxLevel}).forEach(h => {
+            while (h.level > prevLevel) { html += "<ul>"; prevLevel++; }
+            while (h.level < prevLevel) { html += "</ul>"; prevLevel--; }
+            html += `<li><a href="#${h.slug}">${h.text}</a></li>`;
+        });
+        while (prevLevel > 1) { html += "</ul>"; prevLevel--; }
+        html += "</ul></nav>";
+        html
+    }
+}
+
+@def md-headings(text) {
+    @md-toc(text) @code{ this.map(h => h.text) }
+}
+
+// ---- Plain Text Extraction ----
+
+@def md-strip(text) {
+    @code{
+        #{text}
+            .replace(/^#{1,6}\s+/gm, "")         // headings
+            .replace(/\*\*(.+?)\*\*/g, "$1")       // bold
+            .replace(/\*(.+?)\*/g, "$1")            // italic
+            .replace(/~~(.+?)~~/g, "$1")            // strikethrough
+            .replace(/`{1,3}[^`]*`{1,3}/g, "")      // code
+            .replace(/\[([^\]]+)\]\([^)]+\)/g, "$1")// links
+            .replace(/!\[([^\]]*)\]\([^)]+\)/g, "$1")// images
+            .replace(/^>\s+/gm, "")                 // blockquote
+            .replace(/^[-*+]\s+/gm, "")             // unordered list
+            .replace(/^\d+\.\s+/gm, "")             // ordered list
+            .replace(/^[-\s]{3,}$/gm, "")           // hr
+            .replace(/\n{3,}/g, "\n\n")             // excess newlines
+            .trim()
+    }
+}
+
+@def md-summarize(text, maxLen: String = "200") {
+    @code{
+        const plain = #{text}
+            .replace(/^#{1,6}\s+/gm, "")
+            .replace(/\*\*(.+?)\*\*/g, "$1")
+            .replace(/\*(.+?)\*/g, "$1")
+            .replace(/\[([^\]]+)\]\([^)]+\)/g, "$1")
+            .replace(/#/g, "");
+        plain.length > #{maxLen} ? plain.slice(0, #{maxLen}) + "..." : plain
+    }
+}
+
+// ---- Count / Extract ----
+
+@def md-count-words(text) {
+    @code{
+        #{text}
+            .replace(/[#*`\[\]()>|~\-_]/g, " ")
+            .split(/\s+/)
+            .filter(Boolean)
+            .length
+    }
+}
+
+@def md-count-headings(text) {
+    @code{
+        const counts = {};
+        #{text}.split("\n").forEach(line => {
+            const m = line.match(/^(#{1,6})\s/);
+            if (m) counts[m[1].length] = (counts[m[1].length] || 0) + 1;
+        });
+        counts
+    }
+}
+
+@def md-extract-links(text) {
+    @code{
+        const links = [];
+        #{text}.replace(/\[([^\]]+)\]\(([^)]+)\)/g, (_, text, url) => {
+            links.push({ text, url });
+        });
+        links
+    }
+}
+
+@def md-extract-images(text) {
+    @code{
+        const images = [];
+        #{text}.replace(/!\[([^\]]*)\]\(([^)]+)\)/g, (_, alt, url) => {
+            images.push({ alt, url });
+        });
+        images
+    }
+}
+
+@def md-extract-code-blocks(text) {
+    @code{
+        const blocks = [];
+        #{text}.replace(/```(\w*)\n([\s\S]*?)```/g, (_, lang, code) => {
+            blocks.push({ lang: lang || "", code: code.trim() });
+        });
+        blocks
+    }
+}
+
+// ---- Frontmatter ----
+
+@def md-parse-frontmatter(text) {
+    @code{
+        const match = #{text}.match(/^---\n([\s\S]*?)\n---\n([\s\S]*)$/);
+        if (!match) return { frontmatter: {}, body: #{text} };
+        const fm = {};
+        match[1].split("\n").forEach(line => {
+            const [k, ...v] = line.split(":");
+            if (k && v.length) fm[k.trim()] = v.join(":").trim();
+        });
+        { frontmatter: fm, body: match[2] }
+    }
+}
+
+@def md-has-frontmatter(text) {
+    @code{ /^---\n/.test(#{text}) }
+}
+
+@def md-frontmatter-keys(text) {
+    @md-parse-frontmatter(text) @code{ Object.keys(this.frontmatter) }
+}
+
+// ---- Transform ----
+
+@def md-wrap-code(text, lang: String = "") {
+    @if(lang) {
+        @code{ "```#{lang}\n" + #{text} + "\n```" }
+    }
+    @else {
+        @code{ "```\n" + #{text} + "\n```" }
+    }
+}
+
+@def md-wrap-blockquote(text) {
+    @code{ #{text}.split("\n").map(line => "> " + line).join("\n") }
+}
+
+@def md-escape(text) {
+    @code{
+        #{text}
+            .replace(/\\(?=[#*`\[\]()>|~\-_!])/g, "\\\\")
+            .replace(/([#*`\[\]()>|~\-_!])/g, "\\$1")
+    }
+}

@@ -1,0 +1,52 @@
+// ============================================================
+// Nova data/csv -- CSV and TSV loading from files and strings
+// ============================================================
+
+@def data-load-csv(path, delimiter: String = ",") {
+    @code{ fs.readFileSync(#{path}, "utf-8").split("\n").filter(Boolean).map(row => row.split(#{delimiter})) }
+}
+
+@def data-load-csv-dict(path, delimiter: String = ",") {
+    @code{
+        const lines = fs.readFileSync(#{path}, "utf-8").split("\n").filter(Boolean);
+        const headers = lines[0].split(#{delimiter});
+        lines.slice(1).map(row => {
+            const vals = row.split(#{delimiter});
+            const obj = {};
+            headers.forEach((h, i) => obj[h] = vals[i]);
+            return obj;
+        })
+    }
+}
+
+@def data-load-csv-string(text, delimiter: String = ",") {
+    @code{ #{text}.split("\n").filter(Boolean).map(row => row.split(#{delimiter})) }
+}
+
+@def data-load-csv-dict-string(text, delimiter: String = ",") {
+    @code{
+        const lines = #{text}.split("\n").filter(Boolean);
+        const headers = lines[0].split(#{delimiter});
+        lines.slice(1).map(row => {
+            const vals = row.split(#{delimiter});
+            const obj = {};
+            headers.forEach((h, i) => obj[h] = vals[i]);
+            return obj;
+        })
+    }
+}
+
+@def data-load-tsv(path) {
+    @data-load-csv(path, delimiter: "\t")
+}
+
+@def data-load-tsv-dict(path) {
+    @data-load-csv-dict(path, delimiter: "\t")
+}
+
+@def data-write-csv(rows, path, delimiter: String = ",") {
+    @code{
+        const text = #{rows}.map(row => row.join(#{delimiter})).join("\n");
+        fs.writeFileSync(#{path}, text)
+    }
+}

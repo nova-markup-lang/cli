@@ -1,0 +1,55 @@
+@meta {
+    title: "Nova 数学与格式测试"
+    date: 2026-06-20
+}
+
+@page {
+    @title "数学与格式测试"
+
+    @section(id: "inline-format") {
+        @title "内联格式"
+        @p @em{强调文本} 使用 @code{@em} 命令。
+        @p @strong{粗体文本} 使用 @code{@strong} 命令。
+        @p @code{print("Hello, World!")} 使用 @code{@code} 命令。
+        @p @a(href: "https://nova-lang.org"){Nova 语言官网} 使用 @code{@a} 命令。
+    }
+
+    @section(id: "inline-math") {
+        @title "行内数学"
+        @p 爱因斯坦的质能方程：$E = mc^2$
+        @p 欧拉公式：$e^{i\pi} + 1 = 0$
+        @p 勾股定理：$a^2 + b^2 = c^2$
+        @p 牛顿第二定律：$F = ma$
+        @p 麦克斯韦方程组：$\nabla \cdot \mathbf{E} = \frac{\rho}{\varepsilon_0}$
+    }
+
+    @section(id: "display-math") {
+        @title "展示数学"
+        @p 求和公式：
+        $$ \sum_{i=1}^n i = \frac{n(n+1)}{2} $$
+
+        @p 泰勒展开：
+        $$ e^x = \sum_{n=0}^\infty \frac{x^n}{n!} $$
+
+        @p 正态分布：
+        $$ f(x) = \frac{1}{\sigma\sqrt{2\pi}} e^{-\frac{1}{2}\left(\frac{x-\mu}{\sigma}\right)^2} $$
+
+        @p 傅里叶变换：
+        $$ \hat{f}(\xi) = \int_{-\infty}^\infty f(x) e^{-2\pi i x \xi} \, dx $$
+
+        @p 行列式：
+        $$ \det(A) = \begin{vmatrix} a & b \\ c & d \end{vmatrix} = ad - bc $$
+
+        @p 块形式的方程：
+        @equation {
+            \frac{d}{dx} \left( \int_a^x f(t) \, dt \right) = f(x)
+        }
+    }
+
+    @section(id: "mixed") {
+        @title "混合排版"
+        @p 数学与文本混合：根据 $E = mc^2$，我们可以得出 @strong{质能等价} 的结论。
+        @p 参考 @em{《数学之美》} 一书第 $3.14$ 节（近似 $\pi$ 值）。
+        @p 复杂表达式：$\frac{-b \pm \sqrt{b^2 - 4ac}}{2a}$ 是一元二次方程 $ax^2 + bx + c = 0$ 的求根公式。
+    }
+}

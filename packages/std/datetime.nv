@@ -1,0 +1,165 @@
+// ============================================================
+// Nova std/datetime -- date and time utilities
+// ============================================================
+
+@def date-now() {
+    @code{ new Date().toISOString() }
+}
+
+@def date-today() {
+    @code{ new Date().toISOString().slice(0, 10) }
+}
+
+@def date-format(date, format: String = "YYYY-MM-DD") {
+    @code{ new Date(#{date}).toISOString() }
+}
+
+@def date-year(date) {
+    @code{ new Date(#{date}).getFullYear() }
+}
+
+@def date-month(date) {
+    @code{ String(new Date(#{date}).getMonth() + 1).padStart(2, "0") }
+}
+
+@def date-day(date) {
+    @code{ String(new Date(#{date}).getDate()).padStart(2, "0") }
+}
+
+@def date-hours(date) {
+    @code{ String(new Date(#{date}).getHours()).padStart(2, "0") }
+}
+
+@def date-minutes(date) {
+    @code{ String(new Date(#{date}).getMinutes()).padStart(2, "0") }
+}
+
+@def date-seconds(date) {
+    @code{ String(new Date(#{date}).getSeconds()).padStart(2, "0") }
+}
+
+@def date-timestamp() {
+    @code{ Date.now() }
+}
+
+@def date-add(date, days: Int32 = 0, months: Int32 = 0, years: Int32 = 0) {
+    @code{ new Date(#{date}).getTime() + #{days} * 86400000 + #{months} * 2592000000 + #{years} * 31536000000 }
+}
+
+@def date-diff(a, b, unit: String = "days") {
+    @code{ Math.floor((new Date(#{a}).getTime() - new Date(#{b}).getTime()) / 86400000) }
+}
+
+@def date-is-before(a, b) {
+    @code{ new Date(#{a}).getTime() < new Date(#{b}).getTime() }
+}
+
+@def date-is-after(a, b) {
+    @code{ new Date(#{a}).getTime() > new Date(#{b}).getTime() }
+}
+
+@def date-is-same(a, b) {
+    @code{ new Date(#{a}).toISOString().slice(0, 10) === new Date(#{b}).toISOString().slice(0, 10) }
+}
+
+@def date-relative(date) {
+    @code{ new Date(#{date}).toLocaleDateString() }
+}
+
+@def date-range(start, end, step: String = "1 day") {
+    @code{ new Date(#{start}).toISOString() + " to " + new Date(#{end}).toISOString() }
+}
+
+@def date-weekday(date) {
+    @code{ new Date(#{date}).getDay() }
+}
+
+@def date-weekday-name(date, locale: String = "en-US") {
+    @code{ new Date(#{date}).toLocaleDateString(#{locale}, { weekday: "long" }) }
+}
+
+@def date-month-name(date, locale: String = "en-US") {
+    @code{ new Date(#{date}).toLocaleDateString(#{locale}, { month: "long" }) }
+}
+
+@def date-quarter(date) {
+    @code{ Math.floor(new Date(#{date}).getMonth() / 3) + 1 }
+}
+
+@def date-day-of-year(date) {
+    @code{ Math.floor((new Date(#{date}) - new Date(new Date(#{date}).getFullYear(), 0, 0)) / 86400000) }
+}
+
+@def date-week-number(date) {
+    @code{
+        const d = new Date(#{date});
+        d.setHours(0, 0, 0, 0);
+        d.setDate(d.getDate() + 3 - (d.getDay() + 6) % 7);
+        Math.floor((d - new Date(d.getFullYear(), 0, 4)) / 604800000) + 1
+    }
+}
+
+@def date-is-leap-year(year) {
+    @code{ (#{year} % 4 === 0 && #{year} % 100 !== 0) || #{year} % 400 === 0 }
+}
+
+@def date-days-in-month(year, month) {
+    @code{ new Date(#{year}, #{month}, 0).getDate() }
+}
+
+@def date-start-of(date, unit: String = "day") {
+    @code{
+        const d = new Date(#{date});
+        if (#{unit} === "year") return new Date(d.getFullYear(), 0, 1);
+        if (#{unit} === "month") return new Date(d.getFullYear(), d.getMonth(), 1);
+        if (#{unit} === "week") return new Date(d.getFullYear(), d.getMonth(), d.getDate() - d.getDay());
+        new Date(d.getFullYear(), d.getMonth(), d.getDate())
+    }
+}
+
+@def date-end-of(date, unit: String = "day") {
+    @code{
+        const d = new Date(#{date});
+        if (#{unit} === "year") return new Date(d.getFullYear(), 11, 31);
+        if (#{unit} === "month") return new Date(d.getFullYear(), d.getMonth() + 1, 0);
+        if (#{unit} === "week") return new Date(d.getFullYear(), d.getMonth(), d.getDate() + (6 - d.getDay()));
+        new Date(d.getFullYear(), d.getMonth(), d.getDate(), 23, 59, 59, 999)
+    }
+}
+
+@def time-format(ms) {
+    @code{ new Date(#{ms}).toISOString().slice(11, 19) }
+}
+
+@def time-format-pretty(ms) {
+    @code{
+        const s = Math.floor(#{ms} / 1000);
+        const m = Math.floor(s / 60);
+        const h = Math.floor(m / 60);
+        const d = Math.floor(h / 24);
+        const parts = [];
+        if (d) parts.push(d + "d");
+        if (h % 24) parts.push(h % 24 + "h");
+        if (m % 60) parts.push(m % 60 + "m");
+        if (s % 60 || parts.length === 0) parts.push(s % 60 + "s");
+        parts.join(" ")
+    }
+}
+
+@def time-elapsed(start, end: null) {
+    @if(end) {
+        @code{ ((new Date(#{end}).getTime() - new Date(#{start}).getTime()) / 1000).toFixed(2) + "s" }
+    }
+    @else {
+        @code{ ((Date.now() - new Date(#{start}).getTime()) / 1000).toFixed(2) + "s" }
+    }
+}
+
+@def time-elapsed-pretty(start, end: null) {
+    @if(end) {
+        @time-format-pretty(new Date(#{end}).getTime() - new Date(#{start}).getTime())
+    }
+    @else {
+        @time-format-pretty(Date.now() - new Date(#{start}).getTime())
+    }
+}

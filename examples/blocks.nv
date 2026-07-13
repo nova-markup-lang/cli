@@ -1,0 +1,85 @@
+@meta {
+    title: "Nova 块与嵌套测试"
+    date: 2026-06-20
+}
+
+@page {
+    @title "块与嵌套测试"
+
+    @section(id: "basic-blocks") {
+        @title "基本块"
+        @p 最简单的块是 @code{@块名} 形式。
+        @div {
+            @p 这是一个 div 容器的内容。
+            @p 它可以包含多个段落。
+        }
+    }
+
+    @section(id: "deep-nesting") {
+        @title "深层嵌套"
+        @div {
+            @p 第一层
+            @div {
+                @p 第二层
+                @div {
+                    @p 第三层
+                    @div {
+                        @p 第四层嵌套
+                    }
+                }
+            }
+        }
+    }
+
+    @section(id: "inline-blocks") {
+        @title "内联块"
+        @p 这是一段包含 @em{强调}、@strong{粗体} 和 @code{代码} 的文本。
+        @p 还有 @a(href: "https://example.com"){链接} 元素。
+        @p @em{强调内部还有 @strong{嵌套粗体}} 也支持。
+    }
+
+    @section(id: "lists") {
+        @title "列表"
+        @p 无序列表：
+        @ul {
+            - 苹果
+            - 香蕉
+            - 橘子
+            - 葡萄
+        }
+
+        @p 有序列表：
+        @ol {
+            + 第一步：准备工作
+            + 第二步：执行任务
+            + 第三步：检查结果
+            + 第四步：收尾工作
+        }
+
+        @p 带子块的列表项：
+        @ul {
+            - @p "详细说明第一点"
+              @note "这是补充说明"
+            - @p "详细说明第二点"
+              @note "更多补充"
+        }
+    }
+
+    @section(id: "maps") {
+        @title "映射"
+        @config {
+            host: "localhost"
+            port: 8080
+            timeout: 30s
+            debug: true
+            max_connections: 100
+        }
+    }
+
+    @section(id: "empty") {
+        @title "空元素"
+        @p 以下块没有子内容：
+        @image(src: "placeholder.png", alt: "占位图")
+        @p 单行 @code{@image} 块省略了大括号。
+    }
+}

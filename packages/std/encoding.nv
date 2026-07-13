@@ -1,0 +1,106 @@
+// ============================================================
+// Nova std/encoding -- encoding and serialization
+// ============================================================
+
+@def encode-base64(s) {
+    @code{ btoa(unescape(encodeURIComponent(#{s}))) }
+}
+
+@def decode-base64(s) {
+    @code{ decodeURIComponent(escape(atob(#{s}))) }
+}
+
+@def encode-hex(s) {
+    @code{ Array.from(#{s}).map(c => c.charCodeAt(0).toString(16).padStart(2, "0")).join("") }
+}
+
+@def decode-hex(s) {
+    @code{ decodeURIComponent(#{s}.replace(/(..)/g, "%$1")) }
+}
+
+@def encode-url(s) {
+    @code{ encodeURIComponent(#{s}) }
+}
+
+@def decode-url(s) {
+    @code{ decodeURIComponent(#{s}) }
+}
+
+@def encode-html(s) {
+    @code{ #{s}.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;") }
+}
+
+@def encode-uri(s) {
+    @code{ encodeURI(#{s}) }
+}
+
+@def encode-uri-component(s) {
+    @code{ encodeURIComponent(#{s}) }
+}
+
+@def encode-json(s) {
+    @code{ JSON.stringify(#{s}) }
+}
+
+@def decode-json(s) {
+    @code{ JSON.parse(#{s}) }
+}
+
+@def encode-quoted-printable(s) {
+    @code{ encodeURIComponent(#{s}).replace(/%/g, "=") }
+}
+
+@def encode-rot13(s) {
+    @code{ #{s}.replace(/[a-zA-Z]/g, c => String.fromCharCode(c.charCodeAt(0) + (c <= "Z" ? 13 : -13))) }
+}
+
+@def encode-rot47(s) {
+    @code{ #{s}.replace(/[\x21-\x7e]/g, c => String.fromCharCode(33 + ((c.charCodeAt(0) - 33 + 47) % 94))) }
+}
+
+@def encode-base32(s) {
+    @code{
+        const chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567";
+        const bytes = new TextEncoder().encode(#{s});
+        let bits = "", result = "";
+        bytes.forEach(b => bits += b.toString(2).padStart(8, "0"));
+        for (let i = 0; i < bits.length; i += 5)
+            result += chars[parseInt(bits.slice(i, i + 5).padEnd(5, "0"), 2)];
+        result
+    }
+}
+
+@def encode-binary(s) {
+    @code{ Array.from(#{s}).map(c => c.charCodeAt(0).toString(2).padStart(8, "0")).join(" ") }
+}
+
+@def decode-binary(s) {
+    @code{ #{s}.split(" ").map(b => String.fromCharCode(parseInt(b, 2))).join("") }
+}
+
+@def encode-morse(s) {
+    @code{
+        const map = { a: ".-", b: "-...", c: "-.-.", d: "-..", e: ".", f: "..-.", g: "--.", h: "....", i: "..", j: ".---", k: "-.-", l: ".-..", m: "--", n: "-.", o: "---", p: ".--.", q: "--.-", r: ".-.", s: "...", t: "-", u: "..-", v: "...-", w: ".--", x: "-..-", y: "-.--", z: "--..", 0: "-----", 1: ".----", 2: "..---", 3: "...--", 4: "....-", 5: ".....", 6: "-....", 7: "--...", 8: "---..", 9: "----." };
+        #{s}.toLowerCase().split("").map(c => map[c] || c).join(" ")
+    }
+}
+
+@def decode-morse(s) {
+    @code{
+        const map = { ".-": "a", "-...": "b", "-.-.": "c", "-..": "d", ".": "e", "..-.": "f", "--.": "g", "....": "h", "..": "i", ".---": "j", "-.-": "k", ".-..": "l", "--": "m", "-.": "n", "---": "o", ".--.": "p", "--.-": "q", ".-.": "r", "...": "s", "-": "t", "..-": "u", "...-": "v", ".--": "w", "-..-": "x", "-.--": "y", "--..": "z", "-----": "0", ".----": "1", "..---": "2", "...--": "3", "....-": "4", ".....": "5", "-....": "6", "--...": "7", "---..": "8", "----.": "9" };
+        #{s}.split(" ").map(c => map[c] || c).join("")
+    }
+}
+
+@def encode-punycode(s) {
+    @code{ encodeURI(#{s}).replace(/%[0-9a-f]{2}/gi, c => String.fromCharCode(parseInt(c.slice(1), 16))) }
+}
+
+@def encode-soundex(s) {
+    @code{
+        const c = #{s}.toUpperCase().replace(/[^A-Z]/g, "");
+        if (!c) return "";
+        const codes = c.slice(1).replace(/[AEIOUYHW]/g, "").replace(/[BFPV]/g, "1").replace(/[CGJKQSXZ]/g, "2").replace(/[DT]/g, "3").replace(/[L]/g, "4").replace(/[MN]/g, "5").replace(/[R]/g, "6");
+        c[0] + (codes + "000").slice(0, 3)
+    }
+}

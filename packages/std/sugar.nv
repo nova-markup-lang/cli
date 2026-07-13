@@ -1,0 +1,180 @@
+// ============================================================
+// Nova std/sugar -- syntactic sugar helpers
+// ============================================================
+
+// ---- Truthiness ----
+
+@def truthy(value) {
+    @code{ Boolean(#{value}) }
+}
+
+@def falsy(value) {
+    @code{ !Boolean(#{value}) }
+}
+
+@def present(value) {
+    @code{
+        if (#{value} === null || #{value} === undefined) return false;
+        if (typeof #{value} === "string") return #{value}.trim().length > 0;
+        if (Array.isArray(#{value})) return #{value}.length > 0;
+        if (typeof #{value} === "object") return Object.keys(#{value}).length > 0;
+        true
+    }
+}
+
+@def blank(value) {
+    @not(@present(value))
+}
+
+// ---- Null / Default ----
+
+@def or(value, default) {
+    @if(value != null) { #{value} } @else { #{default} }
+}
+
+@def and(value, other) {
+    @if(value) { #{other} } @else { #{value} }
+}
+
+@def nil(value) {
+    @code{ #{value} === null || #{value} === undefined }
+}
+
+@def presence(value) {
+    @if(@present(value)) { #{value} }
+}
+
+@def coalesce(values) {
+    @code{ #{values}.find(v => v != null) }
+}
+
+// ---- Comparisons ----
+
+@def eq(a, b) {
+    @code{ #{a} === #{b} }
+}
+
+@def neq(a, b) {
+    @code{ #{a} !== #{b} }
+}
+
+@def gt(a, b) {
+    @code{ #{a} > #{b} }
+}
+
+@def lt(a, b) {
+    @code{ #{a} < #{b} }
+}
+
+@def gte(a, b) {
+    @code{ #{a} >= #{b} }
+}
+
+@def lte(a, b) {
+    @code{ #{a} <= #{b} }
+}
+
+@def between(value, lo, hi) {
+    @code{ #{value} >= #{lo} && #{value} <= #{hi} }
+}
+
+// ---- Pattern matching ----
+
+@def matches(value, pattern) {
+    @code{ new RegExp(#{pattern}).test(String(#{value})) }
+}
+
+@def in(value, collection) {
+    @code{
+        if (Array.isArray(#{collection})) return #{collection}.includes(#{value});
+        if (typeof #{collection} === "object") return #{value} in #{collection};
+        false
+    }
+}
+
+@def instance-of(value, class) {
+    @code{ #{value} instanceof #{class} }
+}
+
+// ---- Access ----
+
+@def get(obj, key, default: Any = null) {
+    @code{ #{obj}?.[#{key}] ?? #{default} }
+}
+
+@def get-in(obj, keys, default: Any = null) {
+    @code{
+        let val = #{obj};
+        for (const k of #{keys}) {
+            if (val == null) return #{default};
+            val = val[k];
+        }
+        val ?? #{default}
+    }
+}
+
+@def has(obj, key) {
+    @code{ #{key} in #{obj} }
+}
+
+@def def(value) {
+    @code{ #{value} !== undefined }
+}
+
+// ---- String sugar ----
+
+@def pluralize(count, singular, plural: Any = null) {
+    @if(count == 1) { #{singular} } @else { #{plural} || #{singular} + "s" }
+}
+
+@def ordinal(n) {
+    @code{
+        const s = ["th", "st", "nd", "rd"];
+        const v = #{n} % 100;
+        #{n} + (s[(v - 20) % 10] || s[v] || s[0])
+    }
+}
+
+@def join(list, sep: String = ", ", lastSep: String = " and ") {
+    @code{
+        const arr = #{list};
+        if (arr.length <= 1) return arr.join("");
+        arr.slice(0, -1).join(#{sep}) + #{lastSep} + arr[arr.length - 1]
+    }
+}
+
+@def truncate(text, maxLen: Int32 = 100, suffix: String = "...") {
+    @code{ #{text}.length > #{maxLen} ? #{text}.slice(0, #{maxLen}) + #{suffix} : #{text} }
+}
+
+// ---- Boolean sugar ----
+
+@def yesno(value, yes: String = "Yes", no: String = "No") {
+    @if(value) { #{yes} } @else { #{no} }
+}
+
+@def toggle(value) {
+    @code{ !#{value} }
+}
+
+@def implies(a, b) {
+    @code{ !#{a} || #{b} }
+}
+
+// ---- Debug ----
+
+@def inspect(value) {
+    @code{ JSON.stringify(#{value}, null, 2) }
+}
+
+@def type-label(value) {
+    @code{
+        if (#{value} === null) return "null";
+        if (Array.isArray(#{value})) return "array";
+        typeof #{value}
+    }
+}
+
+@def tap-inspect(value, label: String = "debug") {
+    @code{ console.log(#{label}, JSON.stringify(#{value}, null, 2)); #{value} }
+}

@@ -1,0 +1,65 @@
+// ============================================================
+// Nova schema/codegen -- code generation templates
+// ============================================================
+
+@def codegen-go(schemaName, fields) {
+    @pre(style: "background: #f5f5f5; padding: 1em; border-radius: 4px;") {
+        @code {
+type #{schemaName} struct { FOR_EACH_FIELD }
+        }
+    }
+}
+
+@def codegen-typescript(schemaName, fields) {
+    @pre(style: "background: #f5f5f5; padding: 1em; border-radius: 4px;") {
+        @code {
+interface #{schemaName} { FOR_EACH_FIELD }
+        }
+    }
+}
+
+@def codegen-python(schemaName, fields) {
+    @pre(style: "background: #f5f5f5; padding: 1em; border-radius: 4px;") {
+        @code {
+@dataclass
+class #{schemaName}: FOR_EACH_FIELD
+        }
+    }
+}
+
+@def codegen-rust(schemaName, fields) {
+    @pre(style: "background: #f5f5f5; padding: 1em; border-radius: 4px;") {
+        @code {
+struct #{schemaName} { FOR_EACH_FIELD }
+        }
+    }
+}
+
+@def codegen-java(schemaName, fields) {
+    @pre(style: "background: #f5f5f5; padding: 1em; border-radius: 4px;") {
+        @code {
+public class #{schemaName} { FOR_EACH_FIELD }
+        }
+    }
+}
+
+@def codegen-protobuf(schemaName, fields) {
+    @pre(style: "background: #f5f5f5; padding: 1em; border-radius: 4px;") {
+        @code {
+message #{schemaName} { FOR_EACH_FIELD }
+        }
+    }
+}
+
+@def codegen-json-schema(schemaName, fields) {
+    @pre(style: "background: #f5f5f5; padding: 1em; border-radius: 4px;") {
+        @code {
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "#{schemaName}",
+  "type": "object",
+  "properties": { FOR_EACH_FIELD }
+}
+        }
+    }
+}

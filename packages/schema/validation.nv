@@ -1,0 +1,99 @@
+// ============================================================
+// Nova schema/validation -- validation helpers and combinators
+// ============================================================
+
+@def validate-required(value, fieldName: "field") {
+    @if(value == null || value == undefined || value == "") {
+        @error-box("Field '#{fieldName}' is required")
+    }
+    @else {
+        @success-box("Field '#{fieldName}' is valid")
+    }
+}
+
+@def validate-min(value, min, fieldName: "field") {
+    @if(value < min) {
+        @error-box("Field '#{fieldName}' must be >= #{min}, got #{value}")
+    }
+    @else {
+        @success-box("Field '#{fieldName}' = #{value} >= #{min}")
+    }
+}
+
+@def validate-max(value, max, fieldName: "field") {
+    @if(value > max) {
+        @error-box("Field '#{fieldName}' must be <= #{max}, got #{value}")
+    }
+    @else {
+        @success-box("Field '#{fieldName}' = #{value} <= #{max}")
+    }
+}
+
+@def validate-range(value, min, max, fieldName: "field") {
+    @if(value < min || value > max) {
+        @error-box("Field '#{fieldName}' must be between #{min} and #{max}, got #{value}")
+    }
+    @else {
+        @success-box("Field '#{fieldName}' = #{value} in [#{min}, #{max}]")
+    }
+}
+
+@def validate-length(value, minLen, maxLen: null, fieldName: "field") {
+    @if(value.length < minLen) {
+        @error-box("Field '#{fieldName}' must be at least #{minLen} chars, got #{value.length}")
+    }
+    @else if(maxLen != null && value.length > maxLen) {
+        @error-box("Field '#{fieldName}' must be at most #{maxLen} chars, got #{value.length}")
+    }
+    @else {
+        @success-box("Field '#{fieldName}' length = #{value.length} is valid")
+    }
+}
+
+@def validate-email(value, fieldName: "email") {
+    @if(value.includes("@") && value.includes(".")) {
+        @success-box("Email '#{value}' format is valid")
+    }
+    @else {
+        @error-box("Invalid email format: '#{value}'")
+    }
+}
+
+@def validate-url(value, fieldName: "url") {
+    @if(value.startsWith("http://") || value.startsWith("https://")) {
+        @success-box("URL '#{value}' format is valid")
+    }
+    @else {
+        @error-box("Invalid URL format: '#{value}'")
+    }
+}
+
+@def validate-pattern(value, pattern, fieldName: "field") {
+    @code{ /#{pattern}/.test(#{value}) }
+}
+
+@def validate-one-of(value, options, fieldName: "field") {
+    @if(options.includes(value)) {
+        @success-box("'#{value}' is one of the valid options")
+    }
+    @else {
+        @error-box("'#{value}' must be one of: #{options}")
+    }
+}
+
+@def validate-type(value, expectedType, fieldName: "field") {
+    @if(typeof value === expectedType) {
+        @success-box("'#{fieldName}' is of type #{expectedType}")
+    }
+    @else {
+        @error-box("'#{fieldName}' expected #{expectedType}, got #{typeof value}")
+    }
+}
+
+@def validate-schema(value, schemaName) {
+    @div(style: "border: 1px solid #e0e0e0; border-radius: 4px; padding: 12px; margin: 8px 0;") {
+        @strong "Validating against schema: #{schemaName}"
+        @p "Value: #{JSON.stringify(value)}"
+        @p "Validation result: pending"
+    }
+}

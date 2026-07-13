@@ -1,0 +1,377 @@
+@meta {
+    title: "Nova 语言完全测试"
+    authors: ["Li Hua", "Zhang Wei"]
+    date: 2026-06-20
+    version: 2.0
+    status: finalized
+}
+
+@page {
+    @title "Nova 语言完全测试"
+    @label(sec:main)
+
+    @abstract {
+        @p 本文档是 Nova 标记语言的全面测试套件，涵盖从基础语法到高级特性的所有功能。
+        @p 包括注释、字符串、数字、布尔值、块嵌套、列表、表格、数学公式、类型定义、
+          服务接口、宏系统、交叉引用、文献管理和流程控制。
+    }
+
+    // ============================================================
+    // 第一部分：基础语法
+    // ============================================================
+    @chapter(id: "basics") @label(sec:basics) {
+        @title "基础语法"
+
+        @section(id: "basics-comments") {
+            @title "注释"
+            // 单行注释
+            /* 多行注释 */
+            @p Nova 支持 C 风格的单行和多行注释。
+        }
+
+        @section(id: "basics-literals") {
+            @title "字面量"
+            @p 字符串："Hello", 'World', "带转义 \" \n \t \\"
+            @p 整数：42, -17, 0, 1024, 0xFF, 0xAB
+            @p 浮点：3.14, -0.5, 1e10, 6.02e23, 2.997e8
+            @p 科学记号：6.022e23, 1.602e-19, 3.0e8
+            @p 布尔：true, false, null
+        }
+
+        @section(id: "basics-strings") {
+            @title "字符串插值"
+            @p 字符串支持 @code{#{...}} 插值语法（需要解释器支持）。
+        }
+    }
+
+    // ============================================================
+    // 第二部分：块系统
+    // ============================================================
+    @chapter(id: "blocks") @label(sec:blocks) {
+        @title "块系统"
+
+        @section(id: "blocks-basic") {
+            @title "基本块"
+            @div {
+                @p 块使用 @code{@块名} 语法。
+                @p 子块通过缩进（2 空格）界定。
+            }
+        }
+
+        @section(id: "blocks-attributes") {
+            @title "块属性"
+            @p 属性写在 @code{()} 中，支持多种语法：
+            @div(style: "padding: 8px;", role: "alert") {
+                @p 冒号分隔：@code{key: value}
+                @p 等号分隔：@code{key = value}
+                @p 布尔属性：@code{flag}（无需值）
+                @p 逗号可选：@code{key1: v1, key2: v2}
+            }
+        }
+
+        @section(id: "blocks-lists") {
+            @title "列表"
+            @p 无序列表：
+            @ul {
+                - 使用 @code{-} 或 @code{*} 标记
+                - 列表项自动缩进
+                - 支持嵌套块
+            }
+
+            @p 有序列表：
+            @ol {
+                + 使用 @code{+} 标记
+                + 自动编号
+                + 可包含子块
+            }
+
+            @p 带块的列表项：
+            @ul {
+                - @strong "重要事项"
+                  @note "请仔细阅读以下内容"
+                - @p "第二项详细说明"
+                  @ul {
+                      - 子列表项 A
+                      - 子列表项 B
+                  }
+            }
+        }
+
+        @section(id: "blocks-maps") {
+            @title "映射"
+            @config {
+                host: "localhost"
+                port: 8080
+                debug: true
+                max_retries: 3
+                timeout_ms: 5000
+            }
+        }
+    }
+
+    // ============================================================
+    // 第三部分：数学与格式
+    // ============================================================
+    @chapter(id: "math") @label(sec:math) {
+        @title "数学与格式"
+
+        @section(id: "math-inline") {
+            @title "内联格式"
+            @p @em{强调} 使用 @code{@em}。
+            @p @strong{粗体} 使用 @code{@strong}。
+            @p @code{代码} 使用 @code{@code}。
+            @p @a(href: "https://example.com"){超链接} 使用 @code{@a}。
+            @p 嵌套：@em{强调中的 @strong{粗体}}。
+        }
+
+        @section(id: "math-equations") {
+            @title "数学公式"
+            @p 行内：$E = mc^2$，$a^2 + b^2 = c^2$，$e^{i\pi} + 1 = 0$
+            @p 展示：
+            $$ \sum_{k=1}^n k = \frac{n(n+1)}{2} $$
+            $$ \int_a^b f(x)\,dx = F(b) - F(a) $$
+            $$ \lim_{x \to 0} \frac{\sin x}{x} = 1 $$
+            $$ \nabla \times \mathbf{E} = -\frac{\partial \mathbf{B}}{\partial t} $$
+        }
+    }
+
+    // ============================================================
+    // 第四部分：表格
+    // ============================================================
+    @chapter(id: "tables") @label(sec:tables) {
+        @title "表格系统"
+
+        @section(id: "tables-array") {
+            @title "二维数组表"
+            @table(caption: "CSV 风格") {
+                [["名称", "价格", "库存"],
+                 ["苹果", 5.00, 100],
+                 ["香蕉", 3.50, 150],
+                 ["橘子", 4.00, 80]]
+            }
+        }
+
+        @section(id: "tables-block") {
+            @title "块风格表"
+            @table(caption: "员工信息") {
+                @header { ID, 姓名, 部门, 入职日期 }
+                @row { 001, 张三, 技术, "2020-03-15" }
+                @row { 002, 李四, 产品, "2021-07-01" }
+                @row { 003, 王五, 设计, "2019-11-20" }
+                @row { 004, 赵六, 市场, "2022-01-10" }
+            }
+        }
+    }
+
+    // ============================================================
+    // 第五部分：类型与接口
+    // ============================================================
+    @chapter(id: "types") @label(sec:types) {
+        @title "类型定义与接口"
+
+        @section(id: "types-schemas") {
+            @title "数据模型"
+            @schema(Measurement) {
+                sensor_id: String @1
+                timestamp: Int64 @2
+                value: Float64 @3
+                unit: String @4 = "mV"
+                quality: Int32? @5
+            }
+
+            @schema(DeviceConfig) {
+                device_name: String @1
+                firmware_version: String @2 = "1.0.0"
+                enabled: Bool @3 = true
+                threshold: Float64 @4 = 0.5
+                tags: List<String> @5
+            }
+        }
+
+        @section(id: "types-services") {
+            @title "服务接口"
+            @service(DeviceAPI) {
+                getDevice(id: String) -> DeviceConfig
+                listDevices(page: Int32, size: Int32) -> List<DeviceConfig>
+                updateConfig(id: String, config: DeviceConfig) -> DeviceConfig
+                deleteDevice(id: String) -> Bool
+                getMeasurements(deviceId: String, from: Int64, to: Int64) -> List<Measurement>
+            }
+        }
+    }
+
+    // ============================================================
+    // 第六部分：宏
+    // ============================================================
+    @chapter(id: "macros") @label(sec:macros) {
+        @title "宏与模板"
+
+        @def highlight(msg) {
+            @span(style: "background: #fffde7; padding: 2px 6px; border-radius: 3px;") {
+                @strong "#{msg}"
+            }
+        }
+
+        @def note_box(title: String = "注意", @content) {
+            @div(style: "border-left: 4px solid #2196f3; background: #e3f2fd; padding: 12px; margin: 12px 0; border-radius: 0 4px 4px 0;") {
+                @strong "#{title}"
+                @content
+            }
+        }
+
+        @def tag(name, @content) {
+            @span(style: "display: inline-block; background: #e0e0e0; padding: 2px 8px; border-radius: 12px; font-size: 0.85em; margin: 2px;") {
+                @strong "#{name}"
+                @content
+            }
+        }
+
+        @p 使用宏：这是一个 @highlight("重要提示").
+        @p 使用带块参数的宏：
+        @note_box(title: "系统提示") {
+            @p 系统将在 23:00 进行例行维护，预计耗时 2 小时。
+            @p 请提前保存您的工作。
+        }
+        @p 带标签的宏：
+        @tag("正式版") {}
+        @tag("v2.0") {}
+        @tag("稳定") {}
+    }
+
+    // ============================================================
+    // 第七部分：流程控制
+    // ============================================================
+    @chapter(id: "flow") @label(sec:flow) {
+        @title "流程控制"
+
+        @section(id: "flow-if") {
+            @title "条件判断"
+            @if(true) {
+                @p "条件为真时显示此内容。"
+            }
+            @if(false) {
+                @p "不会显示。"
+            }
+            @else {
+                @p "条件为假时显示此内容。"
+            }
+            @if(@defined(debug)) {
+                @p "调试信息：当前处于调试模式。"
+            }
+        }
+
+        @section(id: "flow-for") {
+            @title "循环"
+            @p "循环生成列表："
+            @ul {
+                @for(i in 5) {
+                    - "项目 #{i}"
+                }
+            }
+        }
+
+        @section(id: "flow-combined") {
+            @title "组合使用"
+            @if(true) {
+                @p "以下是技术栈列表："
+                @ul {
+                    @for(item in Nova, Zig, Python, JavaScript) {
+                        - #{item}
+                    }
+                }
+            }
+        }
+    }
+
+    // ============================================================
+    // 第八部分：参考文献
+    // ============================================================
+    @chapter(id: "references") @label(sec:references) {
+        @title "交叉引用与文献"
+
+        @p 本文档的 @ref(sec:basics) 章节介绍了基础语法。
+        @p @ref(sec:math) 章节涵盖了数学公式。
+        @p @ref(sec:types) 章节展示了类型系统。
+
+        @p 更多细节请参考 Nova 规范 @cite(nova2026)。
+        @p 本设计受 LaTeX @cite(lamport94) 和 TeX @cite(knuth1984) 启发。
+
+        @bibliography {
+            @entry(key: nova2026, type: manual,
+                    author: "Nova Team",
+                    title: "Nova Language Specification",
+                    year: 2026,
+                    url: "https://nova-lang.org")
+
+            @entry(key: lamport94, type: book,
+                    author: "Leslie Lamport",
+                    title: "LATEX: A Document Preparation System",
+                    year: 1994,
+                    publisher: "Addison-Wesley")
+
+            @entry(key: knuth1984, type: book,
+                    author: "Donald E. Knuth",
+                    title: "The TeXbook",
+                    year: 1984,
+                    publisher: "Addison-Wesley")
+
+            @entry(key: python23, type: manual,
+                    author: "Guido van Rossum",
+                    title: "Python Language Reference",
+                    year: 2023,
+                    url: "https://docs.python.org")
+
+            @entry(key: zig26, type: manual,
+                    author: "Zig Software Foundation",
+                    title: "Zig Language Reference",
+                    year: 2026,
+                    url: "https://ziglang.org/documentation")
+        }
+    }
+
+    // ============================================================
+    // 附录
+    // ============================================================
+    @chapter(id: "appendix") {
+        @title "附录"
+
+        @section(id: "appendix-features") {
+            @title "功能清单"
+            @table(caption: "已实现功能清单") {
+                @header { 功能, 词法分析, 语法分析, 解释器, 渲染器 }
+                @row { 注释, ✅, ✅, -, - }
+                @row { 字符串/数字, ✅, ✅, -, ✅ }
+                @row { 布尔/null, ✅, ✅, ✅, ✅ }
+                @row { 十六进制, ✅, -, -, - }
+                @row { 字符串插值, ✅, ✅, ✅, - }
+                @row { 块/嵌套, -, ✅, ✅, ✅ }
+                @row { 属性, -, ✅, -, ✅ }
+                @row { 列表, -, ✅, ✅, ✅ }
+                @row { 映射/config, -, ✅, -, ✅ }
+                @row { 表格, -, ✅, -, ✅ }
+                @row { 内联格式, -, ✅, -, ✅ }
+                @row { 数学公式, ✅, ✅, -, ✅ }
+                @row { Schema, -, ✅, -, ✅ }
+                @row { Service, -, ✅, -, ✅ }
+                @row { 宏定义, -, ✅, ✅, - }
+                @row { @if/@else, -, ✅, ✅, ✅ }
+                @row { @for, -, ✅, ✅, ✅ }
+                @row { @ref/@cite, -, ✅, -, ✅ }
+                @row { @bibliography, -, ✅, -, ✅ }
+                @row { 元数据, -, ✅, -, ✅ }
+            }
+        }
+
+        @section(id: "appendix-meta") {
+            @title "文档信息"
+            @config {
+                文档名称: "Nova 完全测试"
+                版本: 2.0
+                创建日期: 2026-06-20
+                作者: "Li Hua, Zhang Wei"
+                状态: finalized
+                文件格式: .nv (Nova)
+            }
+        }
+    }
+}

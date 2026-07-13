@@ -1,0 +1,127 @@
+// ============================================================
+// Nova data/stats -- basic statistical operations
+// ============================================================
+
+@def data-count(items) {
+    @code{ #{items}.length }
+}
+
+@def data-sum(items) {
+    @code{ #{items}.reduce((a, b) => a + (Number(b) || 0), 0) }
+}
+
+@def data-mean(items) {
+    @code{
+        const arr = #{items};
+        arr.reduce((a, b) => a + (Number(b) || 0), 0) / arr.length
+    }
+}
+
+@def data-median(items) {
+    @code{
+        const arr = [...#{items}].sort((a, b) => a - b);
+        const mid = Math.floor(arr.length / 2);
+        arr.length % 2 ? arr[mid] : (arr[mid - 1] + arr[mid]) / 2
+    }
+}
+
+@def data-mode(items) {
+    @code{
+        const freq = {};
+        #{items}.forEach(v => freq[v] = (freq[v] || 0) + 1);
+        let mode;
+        let max = 0;
+        Object.keys(freq).forEach(k => {
+            if (freq[k] > max) { max = freq[k]; mode = k; }
+        });
+        mode
+    }
+}
+
+@def data-min(items) {
+    @code{ Math.min(...#{items}.map(Number).filter(v => !isNaN(v))) }
+}
+
+@def data-max(items) {
+    @code{ Math.max(...#{items}.map(Number).filter(v => !isNaN(v))) }
+}
+
+@def data-range(items) {
+    @code{
+        const nums = #{items}.map(Number).filter(v => !isNaN(v));
+        Math.max(...nums) - Math.min(...nums)
+    }
+}
+
+@def data-variance(items) {
+    @code{
+        const arr = #{items}.map(Number).filter(v => !isNaN(v));
+        const mean = arr.reduce((a, b) => a + b, 0) / arr.length;
+        arr.reduce((sum, v) => sum + (v - mean) ** 2, 0) / arr.length
+    }
+}
+
+@def data-stddev(items) {
+    @code{
+        const arr = #{items}.map(Number).filter(v => !isNaN(v));
+        const mean = arr.reduce((a, b) => a + b, 0) / arr.length;
+        Math.sqrt(arr.reduce((sum, v) => sum + (v - mean) ** 2, 0) / arr.length)
+    }
+}
+
+@def data-summary(items) {
+    @code{
+        const nums = #{items}.map(Number).filter(v => !isNaN(v));
+        const sorted = [...nums].sort((a, b) => a - b);
+        const mid = Math.floor(sorted.length / 2);
+        const mean = nums.reduce((a, b) => a + b, 0) / nums.length;
+        const variance = nums.reduce((sum, v) => sum + (v - mean) ** 2, 0) / nums.length;
+        {
+            count: nums.length,
+            sum: nums.reduce((a, b) => a + b, 0),
+            min: sorted[0],
+            max: sorted[sorted.length - 1],
+            mean: mean,
+            median: sorted.length % 2 ? sorted[mid] : (sorted[mid - 1] + sorted[mid]) / 2,
+            stddev: Math.sqrt(variance),
+            variance: variance,
+            range: sorted[sorted.length - 1] - sorted[0],
+            p25: sorted[Math.floor(sorted.length * 0.25)],
+            p75: sorted[Math.floor(sorted.length * 0.75)],
+        }
+    }
+}
+
+@def data-histogram(items, bins: String = "10") {
+    @code{
+        const nums = #{items}.map(Number).filter(v => !isNaN(v));
+        const min = Math.min(...nums);
+        const max = Math.max(...nums);
+        const binCount = #{bins};
+        const binWidth = (max - min) / binCount || 1;
+        const hist = Array(binCount).fill(0);
+        nums.forEach(v => {
+            const idx = Math.min(Math.floor((v - min) / binWidth), binCount - 1);
+            hist[idx]++;
+        });
+        hist.map((count, i) => ({
+            binStart: min + i * binWidth,
+            binEnd: min + (i + 1) * binWidth,
+            count: count
+        }))
+    }
+}
+
+@def data-correlation(x, y) {
+    @code{
+        const n = Math.min(#{x}.length, #{y}.length);
+        const xs = #{x}.slice(0, n).map(Number);
+        const ys = #{y}.slice(0, n).map(Number);
+        const mx = xs.reduce((a, b) => a + b, 0) / n;
+        const my = ys.reduce((a, b) => a + b, 0) / n;
+        const num = xs.reduce((sum, xi, i) => sum + (xi - mx) * (ys[i] - my), 0);
+        const dx = Math.sqrt(xs.reduce((sum, xi) => sum + (xi - mx) ** 2, 0));
+        const dy = Math.sqrt(ys.reduce((sum, yi) => sum + (yi - my) ** 2, 0));
+        dx && dy ? num / (dx * dy) : 0
+    }
+}

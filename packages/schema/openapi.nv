@@ -1,0 +1,113 @@
+// ============================================================
+// Nova schema/openapi -- OpenAPI / REST specification helpers
+// ============================================================
+
+@def openapi-spec(title, version, @body) {
+    @div(style: "margin: 12px 0; padding: 12px; border: 1px solid #e0e0e0; border-radius: 6px;") {
+        @strong(style: "color: #6cb52d;"){ OpenAPI: #{title} v#{version} }
+        @body
+    }
+}
+
+@def openapi-path(path, method, @body) {
+    @div(style: "padding: 8px 0; margin: 4px 0; border-left: 3px solid #6cb52d; padding-left: 12px;") {
+        @code(style: "color: #888;"){ #{path} }
+        @span(style: "color: #1565c0; font-weight: bold; font-family: monospace;"){ #{method} }
+        @body
+    }
+}
+
+@def openapi-parameter(name, type, location: String = "query", required: Bool = false) {
+    @div(style: "padding: 2px 0; font-family: monospace; font-size: 0.9em;") {
+        @span(style: "color: #1565c0;"){ #{name} }
+        @span(style: "color: #888;"){ : #{type} }
+        @span(style: "color: #999;"){ (#{location}) }
+        @if(required) {
+            @span(style: "color: #e53935;"){ required }
+        }
+    }
+}
+
+@def openapi-response(status, desc, @body) {
+    @div(style: "padding: 6px 0; margin: 4px 0; border-left: 2px solid #e0e0e0; padding-left: 12px;") {
+        @code(style: "color: #333; font-weight: bold;"){ #{status} }
+        @span(style: "color: #888;"){ #{desc} }
+        @body
+    }
+}
+
+@def openapi-request-body(content-type: String = "application/json", @body) {
+    @div(style: "padding: 6px 0; margin: 4px 0; background: #f5f5f5; padding: 8px; border-radius: 4px;") {
+        @code(style: "color: #888; font-size: 0.9em;"){ Request: #{content-type} }
+        @body
+    }
+}
+
+@def openapi-schema(name, @body) {
+    @div(style: "padding: 8px 0; margin: 8px 0; border-left: 3px solid #6cb52d; padding-left: 12px;") {
+        @strong(style: "color: #333;"){ #{name} }
+        @body
+    }
+}
+
+@def openapi-property(name, type, required: Bool = false) {
+    @div(style: "padding: 2px 0; font-family: monospace;") {
+        @span(style: "color: #1565c0;"){ #{name} }
+        @span(style: "color: #888;"){ : #{type} }
+        @if(required) {
+            @span(style: "color: #e53935;"){ * }
+        }
+    }
+}
+
+@def openapi-tag(name, desc: String = "") {
+    @span(style: "display: inline-block; background: #e8f5e9; color: #2e7d32; padding: 2px 8px; border-radius: 12px; font-size: 0.85em; margin: 2px;") {
+        #{name}
+        @if(desc) {
+            @span(style: "color: #888;"){ - #{desc} }
+        }
+    }
+}
+
+@def openapi-security(scheme, type: String = "http") {
+    @div(style: "padding: 4px 0; font-family: monospace; color: #e53935;") {
+        @code{ Security: #{type} (#{scheme}) }
+    }
+}
+
+@def openapi-server(url, desc: String = "") {
+    @div(style: "padding: 4px 0; color: #888; font-family: monospace;") {
+        @code{ #{url} }
+        @if(desc) {
+            @span(style: "color: #666;"){ - #{desc} }
+        }
+    }
+}
+
+@schema(OpenAPISpec) {
+    title: String @1
+    version: String @2
+    description: String @3
+    servers: String @4 = "[]"
+    paths: String @5 = "[]"
+    schemas: String @6 = "[]"
+    security: String @7 = "[]"
+    tags: String @8 = "[]"
+}
+
+@schema(OpenAPIPath) {
+    path: String @1
+    method: String @2
+    summary: String @3
+    parameters: String @4 = "[]"
+    request-body: String @5
+    responses: String @6 = "[]"
+    deprecated: Bool @7 = false
+}
+
+@schema(OpenAPISchema) {
+    name: String @1
+    type: String @2 = "object"
+    properties: String @3 = "[]"
+    required: String @4 = "[]"
+}

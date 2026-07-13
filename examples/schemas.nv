@@ -1,0 +1,110 @@
+@meta {
+    title: "Nova 类型定义与接口测试"
+    date: 2026-06-20
+}
+
+@page {
+    @title "类型定义与接口测试"
+
+    @section(id: "basic-schema") {
+        @title "基本 Schema"
+        @p 以下定义一个用户信息的数据结构：
+        @schema(User) {
+            id: Int64 @1
+            name: String @2
+            email: String @3
+            age: Int32 @4
+            active: Bool @5
+        }
+    }
+
+    @section(id: "schema-advanced") {
+        @title "高级 Schema 特性"
+        @p 可选字段、默认值和泛型类型：
+        @schema(Person) {
+            id: Int32 @1
+            name: String @2 = ""
+            email: String? @3
+            tags: List<String> @4
+            metadata: Map<String, String> @5
+            score: Float64 @6 = 0.0
+            bio: String? @7
+        }
+    }
+
+    @section(id: "schema-product") {
+        @title "产品数据模型"
+        @schema(Product) {
+            sku: String @1
+            name: String @2
+            description: String @3
+            price: Float64 @4 = 0.0
+            category: String @5
+            in_stock: Bool @6 = true
+            tags: List<String> @7
+            rating: Float64? @8
+        }
+    }
+
+    @section(id: "service-simple") {
+        @title "简单服务接口"
+        @service(UserAPI) {
+            getUser(id: Int64) -> User
+            createUser(name: String, email: String) -> User
+            updateUser(id: Int64, data: User) -> User
+            deleteUser(id: Int64) -> Bool
+            listUsers() -> List<User>
+        }
+    }
+
+    @section(id: "service-complex") {
+        @title "复杂服务接口"
+        @service(OrderAPI) {
+            createOrder(userId: Int64, items: List<OrderItem>) -> Order
+            getOrder(orderId: Int64) -> Order
+            cancelOrder(orderId: Int64, reason: String) -> Bool
+            getOrderHistory(userId: Int64, page: Int32, size: Int32) -> List<Order>
+            calculateShipping(items: List<OrderItem>, address: Address) -> Float64
+        }
+    }
+
+    @section(id: "nested-types") {
+        @title "嵌套类型"
+        @schema(Address) {
+            street: String @1
+            city: String @2
+            state: String @3
+            zip: String @4
+            country: String @5 = "中国"
+        }
+
+        @schema(OrderItem) {
+            product_id: String @1
+            quantity: Int32 @2 = 1
+            price: Float64 @3
+        }
+
+        @schema(Order) {
+            id: String @1
+            user_id: Int64 @2
+            items: List<OrderItem> @3
+            total: Float64 @4
+            status: String @5
+            address: Address @6
+            created_at: String @7
+        }
+    }
+
+    @section(id: "codegen") {
+        @title "代码生成"
+        @p 上述 Schema 定义可用于生成：
+        @ul {
+            - Go 结构体（struct）
+            - Python 数据类（dataclass）
+            - Protobuf 消息定义
+            - JSON Schema
+            - TypeScript 接口
+            - SQL 建表语句
+        }
+    }
+}

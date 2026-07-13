@@ -1,0 +1,124 @@
+// ============================================================
+// Nova std/random -- random generation utilities
+// ============================================================
+
+@def random-number(min: String = "0", max: String = "100") {
+    @code{ Math.floor(Math.random() * (#{max} - #{min} + 1)) + #{min} }
+}
+
+@def random-float(min: String = "0", max: String = "1") {
+    @code{ Math.random() * (#{max} - #{min}) + #{min} }
+}
+
+@def random-int(min, max) {
+    @code{ Math.floor(Math.random() * (#{max} - #{min} + 1)) + #{min} }
+}
+
+@def random-bool() {
+    @code{ Math.random() > 0.5 }
+}
+
+@def random-pick(items) {
+    @code{ #{items}[Math.floor(Math.random() * #{items}.length)] }
+}
+
+@def random-pick-n(items, n: Int32 = 1) {
+    @code{ #{items}.sort(() => Math.random() - 0.5).slice(0, #{n}) }
+}
+
+@def random-shuffle(items) {
+    @code{ [...#{items}].sort(() => Math.random() - 0.5) }
+}
+
+@def random-sample(min, max, count: Int32 = 1) {
+    @code{ Array.from({ length: #{count} }, () => Math.floor(Math.random() * (#{max} - #{min} + 1)) + #{min}) }
+}
+
+@def random-string(length: Int32 = 8, chars: String = "abcdefghijklmnopqrstuvwxyz0123456789") {
+    @code{ Array.from({ length: #{length} }, () => #{chars}[Math.floor(Math.random() * #{chars}.length)]).join("") }
+}
+
+@def random-hex(length: Int32 = 6) {
+    @code{ Array.from({ length: #{length} }, () => "0123456789abcdef"[Math.floor(Math.random() * 16)]).join("") }
+}
+
+@def random-uuid() {
+    @code{ "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, c => { const r = Math.random() * 16 | 0; return (c === "x" ? r : (r & 0x3 | 0x8)).toString(16) }) }
+}
+
+@def random-color() {
+    @code{ "##{Math.floor(Math.random() * 16777215).toString(16).padStart(6, "0")}" }
+}
+
+@def random-email() {
+    @code{ "user#{Math.floor(Math.random() * 10000)}@example.com" }
+}
+
+@def random-weighted(items, weights) {
+    @code{
+        const total = #{weights}.reduce((a, b) => a + b, 0);
+        let r = Math.random() * total;
+        for (let i = 0; i < #{items}.length; i++) {
+            r -= #{weights}[i];
+            if (r <= 0) return #{items}[i];
+        }
+        #{items}[#{items}.length - 1]
+    }
+}
+
+@def random-normal(mean: String = "0", stddev: String = "1") {
+    @code{
+        let u = 0, v = 0;
+        while (u === 0) u = Math.random();
+        while (v === 0) v = Math.random();
+        const z = Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v);
+        z * #{stddev} + #{mean}
+    }
+}
+
+@def random-date(start, end) {
+    @code{ new Date(new Date(#{start}).getTime() + Math.random() * (new Date(#{end}).getTime() - new Date(#{start}).getTime())).toISOString() }
+}
+
+@def random-phone() {
+    @code{ "+1-" + Math.floor(Math.random() * 900 + 100) + "-" + Math.floor(Math.random() * 900 + 100) + "-" + Math.floor(Math.random() * 9000 + 1000) }
+}
+
+@def random-ip() {
+    @code{ Array.from({ length: 4 }, () => Math.floor(Math.random() * 256)).join(".") }
+}
+
+@def random-lat() {
+    @code{ (Math.random() * 180 - 90).toFixed(6) }
+}
+
+@def random-lng() {
+    @code{ (Math.random() * 360 - 180).toFixed(6) }
+}
+
+@def random-coin() {
+    @code{ Math.random() > 0.5 ? "heads" : "tails" }
+}
+
+@def random-dice(sides: Int32 = 6) {
+    @code{ Math.floor(Math.random() * #{sides}) + 1 }
+}
+
+@def random-password(length: Int32 = 16) {
+    @code{ Array.from({ length: #{length} }, () => "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789!@#$%^&*()"[Math.floor(Math.random() * 72)]).join("") }
+}
+
+@def random-name() {
+    @code{
+        const first = ["Alice", "Bob", "Charlie", "Diana", "Eve", "Frank", "Grace", "Hank", "Ivy", "Jack", "Kate", "Leo", "Mia", "Noah", "Olivia"];
+        const last = ["Smith", "Jones", "Taylor", "Brown", "Williams", "Wilson", "Johnson", "Davis", "Miller", "Garcia"];
+        first[Math.floor(Math.random() * first.length)] + " " + last[Math.floor(Math.random() * last.length)]
+    }
+}
+
+@def random-paragraph(wordCount: Int32 = 50) {
+    @code{
+        const words = ["lorem", "ipsum", "dolor", "sit", "amet", "consectetur", "adipiscing", "elit", "sed", "do", "eiusmod", "tempor", "incididunt", "ut", "labore", "et", "dolore", "magna", "aliqua"];
+        Array.from({ length: #{wordCount} }, (_, i) => words[Math.floor(Math.random() * words.length)] + (i < #{wordCount} - 1 ? " " : ".")).join("")
+    }
+}

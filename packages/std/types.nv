@@ -1,0 +1,164 @@
+// ============================================================
+// Nova std/types -- type checking and conversion utilities
+// ============================================================
+
+@def type-of(value) {
+    @code{ typeof #{value} }
+}
+
+@def type-is-string(value) {
+    @code{ typeof #{value} === 'string' }
+}
+
+@def type-is-number(value) {
+    @code{ typeof #{value} === 'number' }
+}
+
+@def type-is-boolean(value) {
+    @code{ typeof #{value} === 'boolean' }
+}
+
+@def type-is-object(value) {
+    @code{ #{value} !== null && typeof #{value} === 'object' }
+}
+
+@def type-is-array(value) {
+    @code{ Array.isArray(#{value}) }
+}
+
+@def type-is-null(value) {
+    @code{ #{value} === null || #{value} === undefined }
+}
+
+@def type-is-defined(value) {
+    @if(@defined(value)) { true } @else { false }
+}
+
+@def type-to-string(value) {
+    @code{ String(#{value}) }
+}
+
+@def type-to-number(value) {
+    @code{ Number(#{value}) }
+}
+
+@def type-to-boolean(value) {
+    @code{ Boolean(#{value}) }
+}
+
+@def type-json-parse(s) {
+    @code{ JSON.parse(#{s}) }
+}
+
+@def type-json-stringify(value) {
+    @code{ JSON.stringify(#{value}, null, 2) }
+}
+
+@def type-default(value, default) {
+    @if(type-is-null(#{value})) {
+        @code{ #{default} }
+    }
+    @else {
+        @code{ #{value} }
+    }
+}
+
+// ---- Extended type checks ----
+
+@def type-is-function(value) {
+    @code{ typeof #{value} === "function" }
+}
+
+@def type-is-date(value) {
+    @code{ #{value} instanceof Date }
+}
+
+@def type-is-promise(value) {
+    @code{ #{value} instanceof Promise }
+}
+
+@def type-is-error(value) {
+    @code{ #{value} instanceof Error }
+}
+
+@def type-is-symbol(value) {
+    @code{ typeof #{value} === "symbol" }
+}
+
+@def type-is-empty(value) {
+    @code{
+        if (#{value} === null || #{value} === undefined) return true;
+        if (typeof #{value} === "string") return #{value}.length === 0;
+        if (Array.isArray(#{value})) return #{value}.length === 0;
+        if (typeof #{value} === "object") return Object.keys(#{value}).length === 0;
+        false
+    }
+}
+
+@def type-is-numeric(value) {
+    @code{ !isNaN(parseFloat(#{value})) && isFinite(#{value}) }
+}
+
+@def type-is-integer(value) {
+    @code{ Number.isInteger(#{value}) }
+}
+
+@def type-is-iterable(value) {
+    @code{ #{value} != null && typeof #{value}[Symbol.iterator] === "function" }
+}
+
+// ---- Conversion ----
+
+@def type-to-int(value) {
+    @code{ parseInt(#{value}, 10) }
+}
+
+@def type-to-float(value) {
+    @code{ parseFloat(#{value}) }
+}
+
+@def type-to-array(value) {
+    @code{ Array.from(#{value}) }
+}
+
+// ---- Reflection ----
+
+@def type-class-name(value) {
+    @code{ #{value}?.constructor?.name || "undefined" }
+}
+
+@def type-keys(value) {
+    @code{ Object.keys(#{value}) }
+}
+
+@def type-values(value) {
+    @code{ Object.values(#{value}) }
+}
+
+@def type-entries(value) {
+    @code{ Object.entries(#{value}) }
+}
+
+@def type-has(value, key) {
+    @code{ #{key} in #{value} }
+}
+
+// ---- Clone ----
+
+@def type-clone(value) {
+    @code{ JSON.parse(JSON.stringify(#{value})) }
+}
+
+@def type-clone-deep(value) {
+    @code{ structuredClone(#{value}) }
+}
+
+// ---- Compare ----
+
+@def type-equal(a, b) {
+    @code{ JSON.stringify(#{a}) === JSON.stringify(#{b}) }
+}
+
+@def type-compare(a, b) {
+    @code{ #{a} < #{b} ? -1 : #{a} > #{b} ? 1 : 0 }
+}

@@ -1,0 +1,15 @@
+{
+  "name": "@nova-lang/html",
+  "version": "0.1.0",
+  "description": "Nova HTML utilities — escaping, sanitization, minification, template helpers",
+  "license": "MIT",
+  "keywords": ["nova", "html", "escape", "sanitize", "minify"],
+  "files": ["*.nv", "README.md"],
+  "publishConfig": {
+    "access": "public"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/nova-lang/html.git"
+  }
+}

@@ -1,0 +1,119 @@
+@def card(@body, title: Any = null, subtitle: Any = null, @footer, image: String = "", image-alt: String = "", padding: String = "16px", shadow: String = "0 2px 8px rgba(0,0,0,0.08)", rounded: String = "8px", border: Bool = true, hoverable: Bool = false) {
+    @if(hoverable) {
+        <div style="background: #fff; border-radius: #{rounded}; box-shadow: #{shadow}; border: #{if(border, "1px solid #e8e8e8", "none")}; overflow: hidden;">
+            @if(image) {
+                <img src="#{image}" alt="#{image-alt}" style="width: 100%; height: auto; display: block;">
+            }
+            @div(style: "padding: #{padding};") {
+                @if(title) {
+                    @heading(text: "#{title}", level: "3", margin: "0 0 4px 0")
+                }
+                @if(subtitle) {
+                    @small-text(content: subtitle, size: "0.85em", color: "#666")
+                    @divider(margin: "12px 0")
+                }
+                @body
+            }
+            @if(@footer) {
+                @div(style: "padding: 12px #{padding}; border-top: 1px solid #e8e8e8; background: #fafafa;") {
+                    @footer
+                }
+            }
+        </div>
+    }
+    @else {
+        <div style="background: #fff; border-radius: #{rounded}; box-shadow: #{shadow}; border: #{if(border, "1px solid #e8e8e8", "none")}; overflow: hidden;">
+            @if(image) {
+                <img src="#{image}" alt="#{image-alt}" style="width: 100%; height: auto; display: block;">
+            }
+            @div(style: "padding: #{padding};") {
+                @if(title) {
+                    @heading(text: "#{title}", level: "3", margin: "0 0 4px 0")
+                }
+                @if(subtitle) {
+                    @small-text(content: subtitle, size: "0.85em", color: "#666")
+                    @divider(margin: "12px 0")
+                }
+                @body
+            }
+            @if(@footer) {
+                @div(style: "padding: 12px #{padding}; border-top: 1px solid #e8e8e8; background: #fafafa;") {
+                    @footer
+                }
+            }
+        </div>
+    }
+}
+
+@def panel(@body, title: Any = null, variant: String = "default", padding: String = "16px", rounded: String = "8px") {
+    <div style="background: #{if(variant == "default", "#fff", if(variant == "primary", "#f6f9ff", if(variant == "success", "#f6fff9", if(variant == "danger", "#fff6f7", if(variant == "warning", "#fffdf6", variant))))}; border: 1px solid #{if(variant == "default", "#e0e0e0", if(variant == "primary", "#0366d6", if(variant == "success", "#28a745", if(variant == "danger", "#d73a49", if(variant == "warning", "#f5a623", variant))))}; border-radius: #{rounded}; padding: #{padding};">
+        @if(title) {
+            @div(style: "font-weight: 600; margin-bottom: 8px; padding-bottom: 8px; border-bottom: 1px solid #{if(variant == "default", "#e0e0e0", if(variant == "primary", "#0366d6", if(variant == "success", "#28a745", if(variant == "danger", "#d73a49", if(variant == "warning", "#f5a623", variant))))};") { #{title} }
+        }
+        @body
+    </div>
+}
+
+@def section(@body, title: Any = null, subtitle: Any = null, padding: String = "2rem 0", bg: String = "transparent") {
+    <section style="padding: #{padding}; background: #{bg};">
+        @if(title) {
+            @div(style: "text-align: center; margin-bottom: 2rem;") {
+                @heading(text: "#{title}", level: "2", margin: "0 0 8px 0")
+            }
+        }
+        @if(subtitle) {
+            @div(style: "text-align: center; margin-bottom: 2rem;") {
+                @small-text(content: subtitle, size: "1em", color: "#666")
+            }
+        }
+        @body
+    </section>
+}
+
+@def well(@body, padding: String = "16px", bg: String = "#f6f8fa", rounded: String = "6px", border-color: String = "#e0e0e0") {
+    <div style="padding: #{padding}; background: #{bg}; border: 1px solid #{border-color}; border-radius: #{rounded};">
+        @body
+    </div>
+}
+
+@def accordion(@body, @panels, variant: String = "bordered") {
+    <div style="border: #{if(variant == "bordered", "1px solid #e0e0e0", "none")}; border-radius: 8px; overflow: hidden;">
+        @body
+    </div>
+}
+
+@def accordion-item(@body, title: String = "", open: Bool = false) {
+    <details #{if(open, "open", "")} style="border-bottom: 1px solid #e0e0e0; padding: 0;">
+        <summary style="padding: 12px 16px; cursor: pointer; font-weight: 500; background: #fafafa; user-select: none;">
+            @if(title) { #{title} }
+        </summary>
+        <div style="padding: 12px 16px;">
+            @body
+        </div>
+    </details>
+}
+
+@def modal(@body, @footer, title: Any = null, size: String = "md", closable: Bool = true) {
+    <div style="position: fixed; inset: 0; background: rgba(0,0,0,0.5); display: flex; align-items: center; justify-content: center; z-index: 9999;">
+        <div style="background: #fff; border-radius: 12px; width: #{if(size == "sm", "400px", if(size == "lg", "720px", if(size == "xl", "960px", "560px")))}; max-width: 90vw; max-height: 85vh; overflow-y: auto; box-shadow: 0 8px 32px rgba(0,0,0,0.2);">
+            @if(title or closable) {
+                @div(style: "display: flex; align-items: center; justify-content: space-between; padding: 16px 20px; border-bottom: 1px solid #e8e8e8;") {
+                    @if(title) {
+                        @span(style: "font-size: 1.15em; font-weight: 600;") { #{title} }
+                    }
+                    @if(closable) {
+                        <button style="border: none; background: none; cursor: pointer; font-size: 1.2em; color: #999; padding: 4px;">✕</button>
+                    }
+                }
+            }
+            @div(style: "padding: 20px;") {
+                @body
+            }
+            @if(@footer) {
+                @div(style: "display: flex; justify-content: flex-end; gap: 8px; padding: 12px 20px; border-top: 1px solid #e8e8e8; background: #fafafa; border-radius: 0 0 12px 12px;") {
+                    @footer
+                }
+            }
+        </div>
+    </div>
+}

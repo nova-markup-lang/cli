@@ -1,0 +1,93 @@
+@meta {
+    title: "Nova 流程控制测试"
+    date: 2026-06-20
+    debug: true
+}
+
+@page {
+    @title "流程控制测试"
+
+    @section(id: "if-basic") {
+        @title "基本条件判断"
+        @if(true) {
+            @p 这个段落始终显示，因为条件为 @code{true}。
+        }
+
+        @if(false) {
+            @p 这个段落永远不会显示，因为条件为 @code{false}。
+        }
+        @else {
+            @p 这个段落显示，因为 @code{@if(false)} 的条件不成立。
+        }
+    }
+
+    @section(id: "if-defined") {
+        @title "变量定义判断"
+        @if(@defined(debug)) {
+            @div(style: "border: 1px solid #4caf50; background: #e8f5e9; padding: 12px; margin: 8px 0;") {
+                @strong "调试模式已开启"
+                @p 当前调试状态：active
+                @p 只有在 @code{@defined(debug)} 为真时才会显示此内容。
+            }
+        }
+
+        @if(@defined(undefined_var)) {
+            @p 这个段落不会显示，因为变量未定义。
+        }
+        @else {
+            @p 变量 @code{undefined_var} 未定义，因此显示此内容。
+        }
+    }
+
+    @section(id: "if-complex") {
+        @title "复杂条件"
+        @if(!false) {
+            @p 取反操作 @code{!false} 结果为 true，显示此内容。
+        }
+
+        @if(null) {
+            @p null 被视为假值，不会显示。
+        }
+        @else {
+            @p null 条件为假，显示 else 分支。
+        }
+    }
+
+    @section(id: "for-basic") {
+        @title "基本循环"
+        @p 数字循环（1 到 5）：
+        @for(i in 5) {
+            @p "第 #{i} 次迭代"
+        }
+    }
+
+    @section(id: "for-list") {
+        @title "列表循环"
+        @p 循环生成列表项：
+        @ul {
+            @for(item in 苹果, 香蕉, 橘子, 葡萄, 西瓜) {
+                - #{item}
+            }
+        }
+    }
+
+    @section(id: "for-table") {
+        @title "循环生成表格"
+        @table(caption: "自动生成的行") {
+            @header { 序号, 名称, 状态 }
+            @for(i in 3) {
+                @row { #{i}, "项目 #{i}", active }
+            }
+        }
+    }
+
+    @section(id: "if-for-combined") {
+        @title "条件与循环结合"
+        @if(@defined(debug)) {
+            @p "调试模式下的循环测试："
+            @for(i in 3) {
+                @p "调试日志 [#{i}]：系统状态正常"
+            }
+        }
+    }
+}

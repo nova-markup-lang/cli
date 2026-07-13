@@ -1,0 +1,54 @@
+@meta {
+    title: "Nova 基础语法测试"
+    author: "测试工程师"
+    date: 2026-06-20
+    version: 1.0
+}
+
+@page {
+    @title "基础语法测试"
+
+    @section(id: "comments") {
+        @title "注释"
+        // 这是单行注释
+        /* 这是多行
+           注释 */
+        @p 注释在渲染时不会显示。
+    }
+
+    @section(id: "strings") {
+        @title "字符串"
+        @p 双引号字符串："Hello, World!"
+        @p 单引号字符串：'Hello, Nova!'
+        @p 带转义的字符串：引号：\"Hello\"，换行符：\n，制表符：\t，反斜杠：\\
+        @p 布尔值：true 和 false 以及 null
+    }
+
+    @section(id: "numbers") {
+        @title "数字"
+        @p 整数：42
+        @p 小数：3.14159
+        @p 科学计数法：6.02e23
+        @p 十六进制：0xFF 0xAB 0x1A2B
+        @p 负数：-42
+    }
+
+    @section(id: "attrs") {
+        @title "属性语法"
+        @p 带属性的块：@block(key1: "value1", key2: "value2")
+        @p 等号属性：@block(key1 = "value1", key2 = "value2")
+        @p 混合属性：@image(src: "photo.png", alt: "照片", width: 800)
+        @p 无值属性（布尔）：@block(flag, debug)
+    }
+
+    @section(id: "meta") {
+        @title "元数据"
+        @p 本文档的元数据包含标题、作者、日期和版本号，由页面上方的 @code{@meta} 块定义。
+    }
+
+    @section(id: "interpolation") {
+        @title "插值"
+        @p 字符串中的插值可以嵌入表达式，例如 "Hello #{name}"。
+        @p 但请注意，插值功能需要解释器支持。
+    }
+}

@@ -1,0 +1,25 @@
+// ============================================================
+// Nova data/yaml -- YAML loading from files
+// ============================================================
+// Requires js-yaml: npm install js-yaml
+
+@def data-load-yaml(path) {
+    @code{
+        const yaml = require("js-yaml");
+        yaml.load(fs.readFileSync(#{path}, "utf-8"))
+    }
+}
+
+@def data-load-yaml-string(text) {
+    @code{
+        const yaml = require("js-yaml");
+        yaml.load(#{text})
+    }
+}
+
+@def data-load-yaml-all(path) {
+    @code{
+        const yaml = require("js-yaml");
+        yaml.loadAll(fs.readFileSync(#{path}, "utf-8"))
+    }
+}

@@ -1,0 +1,159 @@
+// ============================================================
+// Nova html -- HTML utilities
+// ============================================================
+
+// ---- Escaping ----
+
+@def html-escape(text) {
+    @code{
+        #{text}
+            .replace(/&/g, "&amp;")
+            .replace(/</g, "&lt;")
+            .replace(/>/g, "&gt;")
+            .replace(/"/g, "&quot;")
+            .replace(/'/g, "&#39;")
+    }
+}
+
+@def html-unescape(text) {
+    @code{
+        #{text}
+            .replace(/&amp;/g, "&")
+            .replace(/&lt;/g, "<")
+            .replace(/&gt;/g, ">")
+            .replace(/&quot;/g, '"')
+            .replace(/&#39;/g, "'")
+            .replace(/&#x27;/g, "'")
+    }
+}
+
+@def html-escape-attr(text) {
+    @code{
+        #{text}
+            .replace(/&/g, "&amp;")
+            .replace(/"/g, "&quot;")
+            .replace(/'/g, "&#39;")
+            .replace(/</g, "&lt;")
+            .replace(/>/g, "&gt;")
+            .replace(/[\n\r]/g, "&#10;")
+    }
+}
+
+@def html-escape-url(url) {
+    @code{ encodeURI(#{url}).replace(/'/g, "%27") }
+}
+
+@def html-strip(text) {
+    @code{ #{text}.replace(/<[^>]*>/g, "") }
+}
+
+@def html-strip-and-truncate(text, len: Int32 = 100) {
+    @code{
+        const stripped = #{text}.replace(/<[^>]*>/g, "");
+        stripped.length > #{len} ? stripped.slice(0, #{len}) + "..." : stripped
+    }
+}
+
+// ---- Sanitization ----
+
+@def html-sanitize(html, tags) {
+    @code{
+        const allowed = new Set(#{tags});
+        #{html}.replace(/<\/?([a-z0-9]+)([^>]*)>/gi, (match, tag) => {
+            return allowed.has(tag.toLowerCase()) ? match : "";
+        })
+    }
+}
+
+@def html-sanitize-basic(html) {
+    @html-sanitize(html, ["b", "i", "em", "strong", "a", "p", "br", "ul", "ol", "li", "code", "pre", "blockquote", "hr", "h1", "h2", "h3", "h4", "h5", "h6"])
+}
+
+// ---- Attributes ----
+
+@def html-attrs(pairs) {
+    @code{
+        Object.entries(#{pairs})
+            .filter(([_, v]) => v !== null && v !== false && v !== undefined)
+            .map(([k, v]) => v === true ? k : `${k}="${String(v).replace(/"/g, "&quot;")}"`)
+            .join(" ")
+    }
+}
+
+@def html-class(names) {
+    @code{
+        #{names}.filter(Boolean).join(" ")
+    }
+}
+
+@def html-style(props) {
+    @code{
+        Object.entries(#{props})
+            .filter(([_, v]) => v !== null && v !== undefined)
+            .map(([k, v]) => `${k.replace(/[A-Z]/g, m => "-" + m.toLowerCase())}: ${v}`)
+            .join("; ")
+    }
+}
+
+@def html-id(prefix: String = "id") {
+    @code{ #{prefix} + "-" + Math.random().toString(36).slice(2, 9) }
+}
+
+@def html-data(attrs) {
+    @code{
+        Object.entries(#{attrs})
+            .map(([k, v]) => `data-${k.replace(/[A-Z]/g, m => "-" + m.toLowerCase())}="${String(v).replace(/"/g, "&quot;")}"`)
+            .join(" ")
+    }
+}
+
+// ---- Meta ----
+
+@def html-meta-tags(tags) {
+    @code{
+        Object.entries(#{tags})
+            .map(([name, content]) => `<meta name="${name}" content="${String(content).replace(/"/g, "&quot;")}">`)
+            .join("\n")
+    }
+}
+
+@def html-opengraph(title, desc, image: Any = null, url: Any = null) {
+    @code{
+        let tags = `<meta property="og:title" content="${String(#{title}).replace(/"/g, "&quot;")}">\n<meta property="og:description" content="${String(#{desc}).replace(/"/g, "&quot;")}">`;
+        if (#{image}) tags += `\n<meta property="og:image" content="${String(#{image}).replace(/"/g, "&quot;")}">`;
+        if (#{url}) tags += `\n<meta property="og:url" content="${String(#{url}).replace(/"/g, "&quot;")}">`;
+        tags
+    }
+}
+
+@def html-twitter-card(title, desc, image: Any = null) {
+    @code{
+        let tags = `<meta name="twitter:card" content="summary_large_image">\n<meta name="twitter:title" content="${String(#{title}).replace(/"/g, "&quot;")}">\n<meta name="twitter:description" content="${String(#{desc}).replace(/"/g, "&quot;")}">`;
+        if (#{image}) tags += `\n<meta name="twitter:image" content="${String(#{image}).replace(/"/g, "&quot;")}">`;
+        tags
+    }
+}
+
+// ---- Minification ----
+
+@def html-minify(html) {
+    @code{
+        #{html}
+            .replace(/<!--.*?-->/gs, "")
+            .replace(/>\s+</g, "><")
+            .replace(/\s{2,}/g, " ")
+            .replace(/\n\s*/g, "")
+            .trim()
+    }
+}
+
+@def html-indent(html, level: Int32 = 0) {
+    @code{
+        const indent = "  ".repeat(#{level});
+        #{html}.replace(/<\/?[^>]+>/g, (match, offset, str) => {
+            const isClosing = match.startsWith("</");
+            const line = (isClosing ? "" : indent) + match;
+            return line;
+        })
+    }
+}

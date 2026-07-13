@@ -1,0 +1,108 @@
+// ============================================================
+// Nova schema/grpc -- gRPC / Protobuf schema definitions
+// ============================================================
+
+@def grpc-service(name, @body) {
+    @div(style: "margin: 12px 0; padding: 12px; border: 1px solid #e0e0e0; border-radius: 6px;") {
+        @strong(style: "color: #009688;"){ service #{name} }
+        @body
+    }
+}
+
+@def grpc-rpc(name, input, output, stream: String = "false") {
+    @div(style: "padding: 8px 0; margin: 4px 0; border-left: 3px solid #009688; padding-left: 12px;") {
+        @span(style: "color: #1565c0; font-family: monospace;"){ rpc #{name} }
+        @span(style: "color: #888;"){ ( }
+        @if(stream == "true" || stream == "client") {
+            @span(style: "color: #ff9800;"){ stream }
+        }
+        @span(style: "color: #333;"){ #{input} }
+        @span(style: "color: #888;"){ ) returns ( }
+        @if(stream == "true" || stream == "server") {
+            @span(style: "color: #ff9800;"){ stream }
+        }
+        @span(style: "color: #333;"){ #{output} }
+        @span(style: "color: #888;"){ ) }
+    }
+}
+
+@def grpc-message(name, @body) {
+    @div(style: "padding: 8px 0; margin: 8px 0; border-left: 3px solid #009688; padding-left: 12px;") {
+        @code(style: "font-weight: bold; color: #333;"){ message #{name} }
+        @body
+    }
+}
+
+@def grpc-field(name, type, tag: Int32 = 1) {
+    @div(style: "padding: 2px 0; font-family: monospace;") {
+        @span(style: "color: #009688;"){ #{type} }
+        @span(style: "color: #1565c0;"){ #{name} }
+        @span(style: "color: #888;"){ = #{tag}; }
+    }
+}
+
+@def grpc-enum(name, values) {
+    @div(style: "padding: 8px 0; margin: 8px 0; border-left: 3px solid #009688; padding-left: 12px;") {
+        @code(style: "font-weight: bold; color: #333;"){ enum #{name} }
+        @for(v in values) {
+            @div(style: "padding: 2px 0; font-family: monospace; color: #4caf50;"){ #{v} = 0; }
+        }
+    }
+}
+
+@def grpc-oneof(name, @body) {
+    @div(style: "padding: 6px 0; margin: 4px 0; border-left: 2px dashed #009688; padding-left: 12px;") {
+        @code(style: "color: #ff9800;"){ oneof #{name} }
+        @body
+    }
+}
+
+@def grpc-map(name, key-type, value-type) {
+    @div(style: "padding: 2px 0; font-family: monospace;") {
+        @span(style: "color: #888;"){ map< }
+        @span(style: "color: #009688;"){ #{key-type} }
+        @span(style: "color: #888;"){ , }
+        @span(style: "color: #009688;"){ #{value-type} }
+        @span(style: "color: #888;"){ > }
+        @span(style: "color: #1565c0;"){ #{name} }
+        @span(style: "color: #888;"){ = 1; }
+    }
+}
+
+@def grpc-option(name, value) {
+    @div(style: "padding: 2px 0; font-family: monospace; color: #888; font-size: 0.9em;") {
+        @code{ option #{name} = #{value}; }
+    }
+}
+
+@def grpc-package(name) {
+    @div(style: "padding: 4px 0; color: #888; font-family: monospace;") {
+        @code{ package #{name}; }
+    }
+}
+
+@def grpc-import(path) {
+    @div(style: "padding: 2px 0; color: #888; font-family: monospace;") {
+        @code{ import #{path}; }
+    }
+}
+
+@schema(GRPCService) {
+    name: String @1
+    methods: String @2 = "[]"
+}
+
+@schema(GRPCMethod) {
+    name: String @1
+    input: String @2
+    output: String @3
+    client-stream: Bool @4 = false
+    server-stream: Bool @5 = false
+}
+
+@schema(ProtobufMessage) {
+    name: String @1
+    fields: String @2 = "[]"
+    enums: String @3 = "[]"
+    oneofs: String @4 = "[]"
+}

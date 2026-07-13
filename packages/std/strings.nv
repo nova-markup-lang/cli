@@ -1,0 +1,165 @@
+// ============================================================
+// Nova std/strings -- string utilities
+// ============================================================
+
+@def str-upper(s) {
+    @span(class: "nova-str"){ #{s}.toUpperCase() }
+}
+
+@def str-lower(s) {
+    @span(class: "nova-str"){ #{s}.toLowerCase() }
+}
+
+@def str-trim(s) {
+    @span(class: "nova-str"){ #{s}.trim() }
+}
+
+@def str-repeat(s, n) {
+    @span(class: "nova-str"){ #{s}.repeat(#{n}) }
+}
+
+@def str-length(s) {
+    @span(class: "nova-str-length"){ #{s}.length }
+}
+
+@def str-slice(s, start, end: Any = null) {
+    @span(class: "nova-str"){ #{s}.slice(#{start}, #{end}) }
+}
+
+@def str-title(s) {
+    @span(class: "nova-str-title"){ #{s} }
+}
+
+@def str-pad(s, width, pad: String = " ") {
+    @span(class: "nova-str"){ #{s}.padStart(#{width}, #{pad}) }
+}
+
+@def str-pad-end(s, width, pad: String = " ") {
+    @span(class: "nova-str"){ #{s}.padEnd(#{width}, #{pad}) }
+}
+
+@def str-starts-with(s, prefix) {
+    @span(class: "nova-str"){ #{s}.startsWith(#{prefix}) }
+}
+
+@def str-ends-with(s, suffix) {
+    @span(class: "nova-str"){ #{s}.endsWith(#{suffix}) }
+}
+
+@def str-includes(s, sub) {
+    @span(class: "nova-str"){ #{s}.includes(#{sub}) }
+}
+
+@def str-replace(s, from, to) {
+    @span(class: "nova-str"){ #{s}.replace(#{from}, #{to}) }
+}
+
+@def str-replace-all(s, from, to) {
+    @span(class: "nova-str"){ #{s}.replaceAll(#{from}, #{to}) }
+}
+
+@def str-split(s, sep: String = ",") {
+    @span(class: "nova-str"){ #{s}.split(#{sep}) }
+}
+
+@def str-join(list, sep: String = ", ") {
+    @span(class: "nova-str"){ #{list}.join(#{sep}) }
+}
+
+// ---- Case ----
+
+@def str-camel(s) {
+    @code{ #{s}.replace(/[-_\s]+(.)/g, (_, c) => c.toUpperCase()) }
+}
+
+@def str-kebab(s) {
+    @code{ #{s}.replace(/([a-z])([A-Z])/g, "$1-$2").replace(/[\s_]+/g, "-").toLowerCase() }
+}
+
+@def str-snake(s) {
+    @code{ #{s}.replace(/([a-z])([A-Z])/g, "$1_$2").replace(/[\s-]+/g, "_").toLowerCase() }
+}
+
+@def str-pascal(s) {
+    @code{ #{s}.replace(/[-_\s]+(.)/g, (_, c) => c.toUpperCase()).replace(/^./, c => c.toUpperCase()) }
+}
+
+// ---- Truncation ----
+
+@def str-truncate(s, maxLen: Int32 = 100, suffix: String = "...") {
+    @code{ #{s}.length > #{maxLen} ? #{s}.slice(0, #{maxLen}) + #{suffix} : #{s} }
+}
+
+@def str-truncate-words(s, wordCount: Int32 = 30, suffix: String = "...") {
+    @code{ #{s}.split(/\s+/).slice(0, #{wordCount}).join(" ") + (#{s}.split(/\s+/).length > #{wordCount} ? #{suffix} : "") }
+}
+
+// ---- Indent / Wrap ----
+
+@def str-indent(s, level: Int32 = 1, char: String = "  ") {
+    @code{ #{s}.split("\n").map(line => #{char}.repeat(#{level}) + line).join("\n") }
+}
+
+@def str-unindent(s) {
+    @code{
+        const lines = #{s}.split("\n");
+        const min = lines.filter(Boolean).reduce((m, l) => Math.min(m, l.match(/^ */)[0].length), Infinity);
+        lines.map(l => l.slice(min)).join("\n")
+    }
+}
+
+@def str-wrap(s, width: Int32 = 80) {
+    @code{
+        const words = #{s}.split(/\s+/);
+        const lines = [];
+        let cur = "";
+        words.forEach(w => {
+            if ((cur + " " + w).length > #{width}) { lines.push(cur); cur = w; }
+            else cur = cur ? cur + " " + w : w;
+        });
+        if (cur) lines.push(cur);
+        lines.join("\n")
+    }
+}
+
+// ---- Reverse / Count ----
+
+@def str-reverse(s) {
+    @code{ #{s}.split("").reverse().join("") }
+}
+
+@def str-count(s, sub) {
+    @code{ (#{s}.match(new RegExp(#{sub}.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "g")) || []).length }
+}
+
+@def str-count-words(s) {
+    @code{ #{s}.split(/\s+/).filter(Boolean).length }
+}
+
+@def str-count-lines(s) {
+    @code{ #{s}.split("\n").length }
+}
+
+@def str-count-chars(s) {
+    @code{ #{s}.length }
+}
+
+// ---- Slug ----
+
+@def str-slug(s) {
+    @code{ #{s}.toLowerCase().replace(/[^\w\s-]/g, "").replace(/[\s_]+/g, "-").replace(/^-+|-+$/g, "") }
+}
+
+// ---- Swap / Mask ----
+
+@def str-swap-case(s) {
+    @code{ #{s}.replace(/./g, c => c === c.toUpperCase() ? c.toLowerCase() : c.toUpperCase()) }
+}
+
+@def str-mask(s, visible: Int32 = 4, char: String = "*") {
+    @code{ #{s}.slice(-#{visible}).padStart(#{s}.length, #{char}) }
+}
+
+@def str-words(s) {
+    @code{ #{s}.split(/\s+/).filter(Boolean) }
+}

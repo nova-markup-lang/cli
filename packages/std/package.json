@@ -1,0 +1,15 @@
+{
+  "name": "@nova-lang/std",
+  "version": "0.6.0",
+  "description": "Nova standard library — strings, math, lists, types, control flow, and UI components",
+  "license": "MIT",
+  "keywords": ["nova", "standard-library", "markup"],
+  "files": ["*.nv", "README.md"],
+  "publishConfig": {
+    "access": "public"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/nova-lang/std.git"
+  }
+}

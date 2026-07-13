@@ -1,0 +1,83 @@
+@def container(@body, max-width: String = "1200px", padding: String = "0 1rem", centered: Bool = true) {
+    @div(style: "max-width: #{max-width}; margin: #{if(centered, "0 auto", "0")}; padding: #{padding};") {
+        @body
+    }
+}
+
+@def row(@body, gap: String = "1rem", justify: String = "flex-start", align: String = "stretch") {
+    @div(style: "display: flex; flex-wrap: wrap; gap: #{gap}; justify-content: #{justify}; align-items: #{align};") {
+        @body
+    }
+}
+
+@def col(@body, span: String = "1", cols: String = "12", grow: Bool = true) {
+    @if(grow) {
+        @div(style: "flex: #{span} #{span}; max-width: calc(#{span} / #{cols} * 100% - 0.5rem); flex-basis: calc(#{span} / #{cols} * 100% - 0.5rem);") {
+            @body
+        }
+    }
+    @else {
+        @div(style: "flex: 0 0 calc(#{span} / #{cols} * 100% - 0.5rem); max-width: calc(#{span} / #{cols} * 100% - 0.5rem);") {
+            @body
+        }
+    }
+}
+
+@def grid(@body, cols: String = "3", gap: String = "1rem") {
+    @div(style: "display: grid; grid-template-columns: repeat(#{cols}, 1fr); gap: #{gap};") {
+        @body
+    }
+}
+
+@def stack(@body, gap: String = "1rem", align: String = "stretch") {
+    @div(style: "display: flex; flex-direction: column; gap: #{gap}; align-items: #{align};") {
+        @body
+    }
+}
+
+@def center(@body, max-width: String = "640px", min-height: String = "auto") {
+    @div(style: "display: flex; flex-direction: column; align-items: center; justify-content: center; max-width: #{max-width}; margin: 0 auto; min-height: #{min-height}; text-align: center;") {
+        @body
+    }
+}
+
+@def box(@body, padding: String = "1rem", border: Bool = false, border-color: String = "#e0e0e0", rounded: String = "8px", shadow: String = "none", bg: String = "transparent") {
+    @if(border) {
+        @div(style: "padding: #{padding}; border: 1px solid #{border-color}; border-radius: #{rounded}; box-shadow: #{shadow}; background: #{bg};") {
+            @body
+        }
+    }
+    @else {
+        @div(style: "padding: #{padding}; border-radius: #{rounded}; box-shadow: #{shadow}; background: #{bg};") {
+            @body
+        }
+    }
+}
+
+@def divider(margin: String = "1rem 0", color: String = "#e0e0e0", label: Any = null) {
+    @if(label) {
+        @div(style: "display: flex; align-items: center; gap: 1rem; margin: #{margin}; color: #{color}; font-size: 0.85em;") {
+            @span(style: "flex: 1; height: 1px; background: #{color};")
+            @span "#{label}"
+            @span(style: "flex: 1; height: 1px; background: #{color};")
+        }
+    }
+    @else {
+        @div(style: "height: 1px; background: #{color}; margin: #{margin};")
+    }
+}
+
+@def spacer(size: String = "1rem") {
+    @div(style: "height: #{size}; width: #{size};")
+}
+
+@def hidden(show: Bool = true, @body) {
+    @if(not show) {
+        @div(style: "display: none;") {
+            @body
+        }
+    }
+    @else {
+        @body
+    }
+}

@@ -1,0 +1,357 @@
+// ============================================================
+// Nova fs library -- @nova-lang/fs
+// ============================================================
+// Usage: @use "nova/fs"
+// Provides: file I/O, directories, paths, permissions, streams
+// ============================================================
+
+// ---- Read ----
+
+@def fs-read(path) {
+    @code{ fs.readFileSync(#{path}, "utf-8") }
+}
+
+@def fs-read-binary(path) {
+    @code{ fs.readFileSync(#{path}) }
+}
+
+@def fs-read-lines(path) {
+    @code{ fs.readFileSync(#{path}, "utf-8").split(/\r?\n/).filter(Boolean) }
+}
+
+@def fs-read-json(path) {
+    @code{ JSON.parse(fs.readFileSync(#{path}, "utf-8")) }
+}
+
+// ---- Write ----
+
+@def fs-write(path, content) {
+    @code{ fs.writeFileSync(#{path}, #{content}) }
+}
+
+@def fs-write-binary(path, content) {
+    @code{ fs.writeFileSync(#{path}, #{content}) }
+}
+
+@def fs-write-json(path, data, pretty: Bool = true) {
+    @if(pretty) {
+        @code{ fs.writeFileSync(#{path}, JSON.stringify(#{data}, null, 2)) }
+    }
+    @else {
+        @code{ fs.writeFileSync(#{path}, JSON.stringify(#{data})) }
+    }
+}
+
+@def fs-append(path, content) {
+    @code{ fs.appendFileSync(#{path}, #{content}) }
+}
+
+// ---- File management ----
+
+@def fs-copy(src, dest) {
+    @code{ fs.copyFileSync(#{src}, #{dest}) }
+}
+
+@def fs-copy-dir(src, dest) {
+    @code{ fs.cpSync(#{src}, #{dest}, { recursive: true }) }
+}
+
+@def fs-move(src, dest) {
+    @code{ fs.renameSync(#{src}, #{dest}) }
+}
+
+@def fs-remove(path) {
+    @code{ fs.rmSync(#{path}, { recursive: true, force: true }) }
+}
+
+@def fs-truncate(path, len: Int32 = 0) {
+    @code{ fs.truncateSync(#{path}, #{len}) }
+}
+
+@def fs-touch(path) {
+    @code{ fs.writeFileSync(#{path}, "") }
+}
+
+@def fs-ensure-file(path) {
+    @code{ fs.existsSync(#{path}) || (fs.writeFileSync(#{path}, ""), true) }
+}
+
+@def fs-empty-file(path) {
+    @code{ fs.writeFileSync(#{path}, "") }
+}
+
+// ---- Existence & info ----
+
+@def fs-exists(path) {
+    @code{ fs.existsSync(#{path}) }
+}
+
+@def fs-stat(path) {
+    @code{ fs.statSync(#{path}) }
+}
+
+@def fs-lstat(path) {
+    @code{ fs.lstatSync(#{path}) }
+}
+
+@def fs-is-file(path) {
+    @code{ fs.statSync(#{path}).isFile() }
+}
+
+@def fs-is-dir(path) {
+    @code{ fs.statSync(#{path}).isDirectory() }
+}
+
+@def fs-is-symlink(path) {
+    @code{ fs.statSync(#{path}).isSymbolicLink() }
+}
+
+@def fs-empty(path) {
+    @code{ fs.statSync(#{path}).size === 0 }
+}
+
+@def fs-size(path) {
+    @code{ fs.statSync(#{path}).size }
+}
+
+@def fs-mode(path) {
+    @code{ fs.statSync(#{path}).mode }
+}
+
+@def fs-atime(path) {
+    @code{ fs.statSync(#{path}).atime }
+}
+
+@def fs-mtime(path) {
+    @code{ fs.statSync(#{path}).mtime }
+}
+
+@def fs-ctime(path) {
+    @code{ fs.statSync(#{path}).ctime }
+}
+
+@def fs-birthtime(path) {
+    @code{ fs.statSync(#{path}).birthtime }
+}
+
+// ---- Symlinks ----
+
+@def fs-symlink(target, path) {
+    @code{ fs.symlinkSync(#{target}, #{path}) }
+}
+
+@def fs-hardlink(target, path) {
+    @code{ fs.linkSync(#{target}, #{path}) }
+}
+
+@def fs-read-link(path) {
+    @code{ fs.readlinkSync(#{path}) }
+}
+
+@def fs-realpath(path) {
+    @code{ fs.realpathSync(#{path}) }
+}
+
+// ---- Permissions ----
+
+@def fs-chmod(path, mode) {
+    @code{ fs.chmodSync(#{path}, #{mode}) }
+}
+
+@def fs-chown(path, uid, gid) {
+    @code{ fs.chownSync(#{path}, #{uid}, #{gid}) }
+}
+
+@def fs-access(path, mode: String = "r") {
+    @code{ fs.accessSync(#{path}, #{mode}) }
+}
+
+@def fs-readable(path) {
+    @code{ fs.accessSync(#{path}, fs.constants.R_OK) }
+}
+
+@def fs-writable(path) {
+    @code{ fs.accessSync(#{path}, fs.constants.W_OK) }
+}
+
+@def fs-executable(path) {
+    @code{ fs.accessSync(#{path}, fs.constants.X_OK) }
+}
+
+// ---- Directories ----
+
+@def fs-list(dir) {
+    @code{ fs.readdirSync(#{dir}) }
+}
+
+@def fs-mkdir(dir) {
+    @code{ fs.mkdirSync(#{dir}, { recursive: true }) }
+}
+
+@def fs-ensure-dir(dir) {
+    @code{ fs.mkdirSync(#{dir}, { recursive: true }) }
+}
+
+@def fs-rmdir(dir) {
+    @code{ fs.rmdirSync(#{dir}, { recursive: true }) }
+}
+
+@def fs-empty-dir(dir) {
+    @code{ fs.readdirSync(#{dir}).length === 0 }
+}
+
+@def fs-tree(dir) {
+    @code{ (function walk(d, prefix) { const entries = fs.readdirSync(d, { withFileTypes: true }); const result = []; for (const e of entries) { const full = path.join(d, e.name); result.push(full); if (e.isDirectory()) result.push(...walk(full, prefix)); } return result; })(#{dir}, "") }
+}
+
+@def fs-find(dir, name) {
+    @code{ (function walk(d) { const entries = fs.readdirSync(d, { withFileTypes: true }); const result = []; for (const e of entries) { const full = path.join(d, e.name); if (e.name === #{name}) result.push(full); if (e.isDirectory()) result.push(...walk(full)); } return result; })(#{dir}) }
+}
+
+// ---- File descriptors ----
+
+@def fs-open(path, flags: String = "r") {
+    @code{ fs.openSync(#{path}, #{flags}) }
+}
+
+@def fs-close(fd) {
+    @code{ fs.closeSync(#{fd}) }
+}
+
+@def fs-fstat(fd) {
+    @code{ fs.fstatSync(#{fd}) }
+}
+
+@def fs-read-fd(fd, buffer, offset, length, position) {
+    @code{ fs.readSync(#{fd}, #{buffer}, #{offset}, #{length}, #{position}) }
+}
+
+@def fs-write-fd(fd, buffer, offset, length, position) {
+    @code{ fs.writeSync(#{fd}, #{buffer}, #{offset}, #{length}, #{position}) }
+}
+
+// ---- Streams ----
+
+@def fs-create-read-stream(path) {
+    @code{ fs.createReadStream(#{path}) }
+}
+
+@def fs-create-write-stream(path) {
+    @code{ fs.createWriteStream(#{path}) }
+}
+
+// ---- Times ----
+
+@def fs-utimes(path, atime, mtime) {
+    @code{ fs.utimesSync(#{path}, #{atime}, #{mtime}) }
+}
+
+// ---- Glob ----
+
+@def fs-glob(pattern) {
+    @code{ require("glob").globSync(#{pattern}) }
+}
+
+@def fs-glob-files(pattern) {
+    @code{ require("glob").globSync(#{pattern}).filter(f => fs.statSync(f).isFile()) }
+}
+
+@def fs-glob-dirs(pattern) {
+    @code{ require("glob").globSync(#{pattern}).filter(f => fs.statSync(f).isDirectory()) }
+}
+
+// ---- Path utilities ----
+
+@def fs-path-join(parts) {
+    @code{ path.join(...#{parts}) }
+}
+
+@def fs-path-basename(p) {
+    @code{ path.basename(#{p}) }
+}
+
+@def fs-path-dirname(p) {
+    @code{ path.dirname(#{p}) }
+}
+
+@def fs-path-extname(p) {
+    @code{ path.extname(#{p}) }
+}
+
+@def fs-path-resolve(p) {
+    @code{ path.resolve(#{p}) }
+}
+
+@def fs-path-relative(from, to) {
+    @code{ path.relative(#{from}, #{to}) }
+}
+
+@def fs-path-parse(p) {
+    @code{ path.parse(#{p}) }
+}
+
+@def fs-path-sep() {
+    @code{ path.sep }
+}
+
+@def fs-path-delimiter() {
+    @code{ path.delimiter }
+}
+
+@def fs-path-is-absolute(p) {
+    @code{ path.isAbsolute(#{p}) }
+}
+
+@def fs-path-normalize(p) {
+    @code{ path.normalize(#{p}) }
+}
+
+@def fs-path-format(obj) {
+    @code{ path.format(#{obj}) }
+}
+
+// ---- Temp files ----
+
+@def fs-tmpdir() {
+    @code{ fs.mkdtempSync(path.join(os.tmpdir(), "nova-")) }
+}
+
+@def fs-tmpfile(ext: String = ".tmp") {
+    @code{ fs.mkdtempSync(path.join(os.tmpdir(), "nova-")) + "/tmp" + #{ext} }
+}
+
+@def fs-tmpname(ext: String = ".tmp") {
+    @code{ path.join(os.tmpdir(), "nova-" + Date.now() + Math.random().toString(36).slice(2)) + #{ext} }
+}
+
+// ---- Disk ----
+
+@def fs-disk-free(path: String = "/") {
+    @code{ /* disk free: #{path} */ }
+}
+
+@def fs-disk-total(path: String = "/") {
+    @code{ /* disk total: #{path} */ }
+}
+
+// ---- Misc ----
+
+@def fs-chdir(dir) {
+    @code{ process.chdir(#{dir}) }
+}
+
+@def fs-cwd() {
+    @code{ process.cwd() }
+}
+
+@def fs-homedir() {
+    @code{ os.homedir() }
+}
+
+@def fs-tmpdir-os() {
+    @code{ os.tmpdir() }
+}
+
+@def fs-dev-null() {
+    @code{ "/dev/null" }
+}

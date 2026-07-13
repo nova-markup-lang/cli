@@ -1,0 +1,176 @@
+// ============================================================
+// Nova std/math -- math utilities
+// ============================================================
+
+@def math-min(a, b) {
+    @code{ Math.min(#{a}, #{b}) }
+}
+
+@def math-max(a, b) {
+    @code{ Math.max(#{a}, #{b}) }
+}
+
+@def math-clamp(val, lo, hi) {
+    @code{ Math.max(#{lo}, Math.min(#{val}, #{hi})) }
+}
+
+@def math-round(n, digits: 0) {
+    @code{ #{n}.toFixed(#{digits}) }
+}
+
+@def math-floor(n) {
+    @code{ Math.floor(#{n}) }
+}
+
+@def math-ceil(n) {
+    @code{ Math.ceil(#{n}) }
+}
+
+@def math-abs(n) {
+    @code{ Math.abs(#{n}) }
+}
+
+@def math-pow(base, exp) {
+    @code{ Math.pow(#{base}, #{exp}) }
+}
+
+@def math-sqrt(n) {
+    @code{ Math.sqrt(#{n}) }
+}
+
+@def math-percent(part, total) {
+    @code{ ((#{part} / #{total}) * 100).toFixed(1)% }
+}
+
+@def math-sum(items) {
+    @code{ #{items}.reduce((a, b) => a + b, 0) }
+}
+
+@def math-avg(items) {
+    @code{ (#{items}.reduce((a, b) => a + b, 0) / #{items}.length).toFixed(2) }
+}
+
+@def math-range(start, end, step: 1) {
+    @code{ Array.from({ length: Math.ceil((#{end} - #{start}) / #{step}) }, (_, i) => #{start} + i * #{step}) }
+}
+
+@def math-deg2rad(deg) {
+    @code{ #{deg} * Math.PI / 180 }
+}
+
+@def math-rad2deg(rad) {
+    @code{ #{rad} * 180 / Math.PI }
+}
+
+// ---- Trigonometry ----
+
+@def math-sin(angle, degrees: Bool = false) {
+    @if(degrees) { @code{ Math.sin(#{angle} * Math.PI / 180) } }
+    @else { @code{ Math.sin(#{angle}) } }
+}
+
+@def math-cos(angle, degrees: Bool = false) {
+    @if(degrees) { @code{ Math.cos(#{angle} * Math.PI / 180) } }
+    @else { @code{ Math.cos(#{angle}) } }
+}
+
+@def math-tan(angle, degrees: Bool = false) {
+    @if(degrees) { @code{ Math.tan(#{angle} * Math.PI / 180) } }
+    @else { @code{ Math.tan(#{angle}) } }
+}
+
+@def math-asin(x) { @code{ Math.asin(#{x}) } }
+@def math-acos(x) { @code{ Math.acos(#{x}) } }
+@def math-atan(x) { @code{ Math.atan(#{x}) } }
+@def math-atan2(y, x) { @code{ Math.atan2(#{y}, #{x}) } }
+
+// ---- Logarithm / Exponent ----
+
+@def math-log(n, base: Any = null) {
+    @if(base) { @code{ Math.log(#{n}) / Math.log(#{base}) } }
+    @else { @code{ Math.log(#{n}) } }
+}
+
+@def math-log2(n) { @code{ Math.log2(#{n}) } }
+@def math-log10(n) { @code{ Math.log10(#{n}) } }
+@def math-exp(n) { @code{ Math.exp(#{n}) } }
+
+// ---- Number Theory ----
+
+@def math-factorial(n) {
+    @code{ Array.from({ length: #{n} }, (_, i) => i + 1).reduce((a, b) => a * b, 1) }
+}
+
+@def math-is-prime(n) {
+    @code{
+        if (#{n} < 2) return false;
+        for (let i = 2; i * i <= #{n}; i++) if (#{n} % i === 0) return false;
+        true
+    }
+}
+
+@def math-gcd(a, b) {
+    @code{
+        let x = Math.abs(#{a}), y = Math.abs(#{b});
+        while (y) [x, y] = [y, x % y];
+        x
+    }
+}
+
+@def math-lcm(a, b) {
+    @code{
+        const gcd = (x, y) => { while (y) [x, y] = [y, x % y]; return x; };
+        Math.abs(#{a} * #{b}) / gcd(#{a}, #{b})
+    }
+}
+
+// ---- Algebra ----
+
+@def math-fibonacci(n) {
+    @code{
+        const seq = [0, 1];
+        for (let i = 2; i <= #{n}; i++) seq.push(seq[i - 1] + seq[i - 2]);
+        seq.slice(0, #{n} + 1)
+    }
+}
+
+@def math-is-even(n) { @code{ #{n} % 2 === 0 } }
+@def math-is-odd(n) { @code{ #{n} % 2 !== 0 } }
+
+@def math-sign(n) {
+    @code{ #{n} > 0 ? 1 : #{n} < 0 ? -1 : 0 }
+}
+
+@def math-mean(items) {
+    @code{ #{items}.reduce((a, b) => a + b, 0) / #{items}.length }
+}
+
+@def math-median(items) {
+    @code{
+        const sorted = [...#{items}].sort((a, b) => a - b);
+        const mid = Math.floor(sorted.length / 2);
+        sorted.length % 2 ? sorted[mid] : (sorted[mid - 1] + sorted[mid]) / 2
+    }
+}
+
+@def math-mode(items) {
+    @code{
+        const freq = {}; let max = 0, mode;
+        #{items}.forEach(v => { freq[v] = (freq[v] || 0) + 1; if (freq[v] > max) { max = freq[v]; mode = v; } });
+        mode
+    }
+}
+
+@def math-variance(items) {
+    @code{
+        const mean = #{items}.reduce((a, b) => a + b, 0) / #{items}.length;
+        #{items}.reduce((sum, v) => sum + (v - mean) ** 2, 0) / #{items}.length
+    }
+}
+
+@def math-stddev(items) {
+    @code{
+        const mean = #{items}.reduce((a, b) => a + b, 0) / #{items}.length;
+        Math.sqrt(#{items}.reduce((sum, v) => sum + (v - mean) ** 2, 0) / #{items}.length)
+    }
+}

@@ -1,0 +1,66 @@
+// ============================================================
+// Nova schema/db -- database schema definitions
+// ============================================================
+
+@def db-table(name, @body) {
+    @div(style: "margin: 12px 0; padding: 12px; border: 1px solid #e0e0e0; border-radius: 6px;") {
+        @code(style: "font-weight: bold; font-size: 1.1em;"){ CREATE TABLE #{name} }
+        @body
+    }
+}
+
+@def db-column(name, type, constraints: null) {
+    @div(style: "padding: 4px 0; font-family: monospace;") {
+        @span(style: "color: #1565c0;"){ #{name} }
+        @span(style: "color: #888;"){ #{type} }
+        @if(constraints) {
+            @span(style: "color: #4caf50;"){ #{constraints} }
+        }
+    }
+}
+
+@def db-index(name, table, columns) {
+    @div(style: "padding: 4px 0; font-family: monospace; color: #888;") {
+        @code{ CREATE INDEX #{name} ON #{table}(#{columns}) }
+    }
+}
+
+@def db-foreign-key(column, ref-table, ref-column) {
+    @div(style: "padding: 4px 0; font-family: monospace; color: #e91e63;") {
+        @code{ FOREIGN KEY (#{column}) REFERENCES #{ref-table}(#{ref-column}) }
+    }
+}
+
+@def db-relation(name, type: String = "one-to-many", from, to) {
+    @div(style: "padding: 4px 0; font-family: monospace;") {
+        @code{ #{from} --[#{type}]--> #{to} }
+    }
+}
+
+@def db-migration(version, desc, @body) {
+    @div(style: "margin: 8px 0; padding: 8px; border-left: 3px solid #ff9800; background: #fff8e1;") {
+        @strong "Migration #{version}: #{desc}"
+        @body
+    }
+}
+
+@def db-query(sql, params: null) {
+    @pre(style: "background: #263238; color: #e0e0e0; padding: 12px; border-radius: 4px; overflow-x: auto;") {
+        @code{ #{sql} }
+    }
+}
+
+@def db-seed(table, data) {
+    @code{ INSERT INTO #{table} VALUES ... }
+}
+
+@schema(Connection) {
+    host: String @1 = "localhost"
+    port: Int32 @2 = 5432
+    database: String @3
+    user: String @4
+    password: String @5
+    ssl: Bool @6 = true
+    pool-size: Int32 @7 = 10
+    timeout: Int32 @8 = 30
+}

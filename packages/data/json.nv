@@ -1,0 +1,33 @@
+// ============================================================
+// Nova data/json -- JSON and JSONL loading from files
+// ============================================================
+
+@def data-load-json(path) {
+    @code{ JSON.parse(fs.readFileSync(#{path}, "utf-8")) }
+}
+
+@def data-load-jsonl(path) {
+    @code{
+        fs.readFileSync(#{path}, "utf-8").split("\n").filter(Boolean).map(line => JSON.parse(line))
+    }
+}
+
+@def data-load-json-string(text) {
+    @code{ JSON.parse(#{text}) }
+}
+
+@def data-write-json(data, path, pretty: Bool = true) {
+    @if(pretty) {
+        @code{ fs.writeFileSync(#{path}, JSON.stringify(#{data}, null, 2)) }
+    }
+    @else {
+        @code{ fs.writeFileSync(#{path}, JSON.stringify(#{data})) }
+    }
+}
+
+@def data-write-jsonl(rows, path) {
+    @code{
+        const text = #{rows}.map(r => JSON.stringify(r)).join("\n");
+        fs.writeFileSync(#{path}, text)
+    }
+}

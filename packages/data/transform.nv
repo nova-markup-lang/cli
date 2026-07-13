@@ -1,0 +1,161 @@
+// ============================================================
+// Nova data/transform -- data transformation utilities
+// ============================================================
+
+// ---- Filter ----
+
+@def data-filter(items, predicate) {
+    @code{ #{items}.filter(#{predicate}) }
+}
+
+// ---- Sort ----
+
+@def data-sort(items, comparator: Any = null) {
+    @code{
+        const copy = [...#{items}];
+        copy.sort(#{comparator} || ((a, b) => a < b ? -1 : a > b ? 1 : 0));
+        copy
+    }
+}
+
+@def data-sort-by(items, key, desc: Bool = false) {
+    @if(desc) {
+        @code{ [...#{items}].sort((a, b) => (b[#{key}] || 0) - (a[#{key}] || 0)) }
+    }
+    @else {
+        @code{ [...#{items}].sort((a, b) => (a[#{key}] || 0) - (b[#{key}] || 0)) }
+    }
+}
+
+// ---- Select / Pick columns ----
+
+@def data-select(items, keys) {
+    @code{
+        #{items}.map(row => {
+            const obj = {};
+            #{keys}.forEach(k => obj[k] = row[k]);
+            return obj;
+        })
+    }
+}
+
+@def data-omit(items, keys) {
+    @code{
+        #{items}.map(row => {
+            const obj = {...row};
+            #{keys}.forEach(k => delete obj[k]);
+            return obj;
+        })
+    }
+}
+
+@def data-rename(items, from, to) {
+    @code{
+        #{items}.map(row => {
+            const obj = {...row};
+            obj[#{to}] = obj[#{from}];
+            delete obj[#{from}];
+            return obj;
+        })
+    }
+}
+
+// ---- Group ----
+
+@def data-group(items, key) {
+    @code{
+        #{items}.reduce((acc, row) => {
+            const k = row[#{key}];
+            (acc[k] = acc[k] || []).push(row);
+            return acc;
+        }, {})
+    }
+}
+
+// ---- Join ----
+
+@def data-join(left, right, leftKey, rightKey, how: String = "inner") {
+    @code{
+        const rk = #{rightKey} || #{leftKey};
+        const rightMap = {};
+        #{right}.forEach(r => {
+            const k = r[rk];
+            (rightMap[k] = rightMap[k] || []).push(r);
+        });
+        const results = [];
+        #{left}.forEach(l => {
+            const k = l[#{leftKey}];
+            const matches = rightMap[k] || [];
+            if (#{how} === "inner" && matches.length === 0) return;
+            if (matches.length === 0) results.push({...l});
+            else matches.forEach(r => results.push({...l, ...r}));
+        });
+        results
+    }
+}
+
+// ---- Unique ----
+
+@def data-unique(items, key: Any = null) {
+    @if(key) {
+        @code{
+            const seen = new Set();
+            #{items}.filter(row => {
+                const k = row[#{key}];
+                if (seen.has(k)) return false;
+                seen.add(k);
+                return true;
+            })
+        }
+    }
+    @else {
+        @code{ [...new Set(#{items})] }
+    }
+}
+
+// ---- Limit / Offset ----
+
+@def data-limit(items, n) {
+    @code{ #{items}.slice(0, #{n}) }
+}
+
+@def data-offset(items, n) {
+    @code{ #{items}.slice(#{n}) }
+}
+
+// ---- Pivot ----
+
+@def data-pivot(items, rowsKey, colsKey, valuesKey, agg: String = "sum") {
+    @code{
+        const result = {};
+        #{items}.forEach(row => {
+            const rk = row[#{rowsKey}];
+            const ck = row[#{colsKey}];
+            const v = row[#{valuesKey}] || 0;
+            (result[rk] = result[rk] || {})[ck] = (result[rk][ck] || 0) + v;
+        });
+        result
+    }
+}
+
+// ---- Flatten ----
+
+@def data-flatten(items, key: Any = null) {
+    @if(key) {
+        @code{ #{items}.flatMap(row => row[#{key}].map(v => ({...row, [ #{key} ]: v}))) }
+    }
+    @else {
+        @code{ #{items}.flat() }
+    }
+}
+
+// ---- Fill ----
+
+@def data-fill(items, key, defaultValue: Any = null) {
+    @code{
+        #{items}.map(row => {
+            if (row[#{key}] === undefined || row[#{key}] === null) row[#{key}] = #{defaultValue};
+            return row;
+        })
+    }
+}

@@ -1,0 +1,142 @@
+// ============================================================
+// Nova std/json -- JSON utilities
+// ============================================================
+
+@def json-parse(s) {
+    @code{ JSON.parse(#{s}) }
+}
+
+@def json-stringify(value, pretty: Bool = false) {
+    @if(pretty) {
+        @code{ JSON.stringify(#{value}, null, 2) }
+    }
+    @else {
+        @code{ JSON.stringify(#{value}) }
+    }
+}
+
+@def json-minify(s) {
+    @code{ JSON.stringify(JSON.parse(#{s})) }
+}
+
+@def json-prettify(s) {
+    @code{ JSON.stringify(JSON.parse(#{s}), null, 2) }
+}
+
+@def json-get(json, path) {
+    @code{ #{json}.#{path} }
+}
+
+@def json-set(json, path, value) {
+    @code{ { ...#{json}, [#{path}]: #{value} } }
+}
+
+@def json-keys(json) {
+    @code{ Object.keys(#{json}) }
+}
+
+@def json-values(json) {
+    @code{ Object.values(#{json}) }
+}
+
+@def json-entries(json) {
+    @code{ Object.entries(#{json}) }
+}
+
+@def json-length(json) {
+    @code{ Object.keys(#{json}).length }
+}
+
+@def json-has(json, key) {
+    @code{ #{key} in #{json} }
+}
+
+@def json-merge(target, source) {
+    @code{ { ...#{target}, ...#{source} } }
+}
+
+@def json-pick(json, keys) {
+    @code{ Object.fromEntries(Object.entries(#{json}).filter(([k]) => #{keys}.includes(k))) }
+}
+
+@def json-omit(json, keys) {
+    @code{ Object.fromEntries(Object.entries(#{json}).filter(([k]) => !#{keys}.includes(k))) }
+}
+
+// ---- Query ----
+
+@def json-query(json, path) {
+    @code{
+        #{path}.split(".").reduce((acc, key) => acc?.[key], #{json})
+    }
+}
+
+@def json-flatten(json, prefix: String = "") {
+    @code{
+        const result = {};
+        function walk(obj, pre) {
+            Object.entries(obj).forEach(([k, v]) => {
+                const key = pre ? pre + "." + k : k;
+                if (v && typeof v === "object" && !Array.isArray(v)) walk(v, key);
+                else result[key] = v;
+            });
+        }
+        walk(#{json}, #{prefix});
+        result
+    }
+}
+
+@def json-unflatten(obj) {
+    @code{
+        const result = {};
+        Object.entries(#{obj}).forEach(([k, v]) => {
+            k.split(".").reduce((acc, key, i, arr) => {
+                if (i === arr.length - 1) acc[key] = v;
+                else acc[key] = acc[key] || {};
+                return acc[key];
+            }, result);
+        });
+        result
+    }
+}
+
+@def json-deep-merge(target, source) {
+    @code{
+        const output = { ...#{target} };
+        Object.entries(#{source}).forEach(([k, v]) => {
+            if (v && typeof v === "object" && !Array.isArray(v) && output[k] && typeof output[k] === "object")
+                output[k] = #{json-deep-merge(output[k], v)};
+            else output[k] = v;
+        });
+        output
+    }
+}
+
+@def json-diff(a, b) {
+    @code{
+        const diff = {};
+        const allKeys = new Set([...Object.keys(#{a}), ...Object.keys(#{b})]);
+        allKeys.forEach(k => {
+            if (JSON.stringify(#{a}[k]) !== JSON.stringify(#{b}[k]))
+                diff[k] = { from: #{a}[k], to: #{b}[k] };
+        });
+        diff
+    }
+}
+
+@def json-sort(json, desc: Bool = false) {
+    @if(desc) {
+        @code{ Object.fromEntries(Object.entries(#{json}).sort((a, b) => String(b[0]).localeCompare(String(a[0])))) }
+    }
+    @else {
+        @code{ Object.fromEntries(Object.entries(#{json}).sort((a, b) => String(a[0]).localeCompare(String(b[0])))) }
+    }
+}
+
+@def json-group-by(items, key) {
+    @code{ #{items}.reduce((acc, item) => { const k = item[#{key}]; (acc[k] = acc[k] || []).push(item); return acc; }, {}) }
+}
+
+@def json-count-by(items, key) {
+    @code{ #{items}.reduce((acc, item) => { const k = item[#{key}]; acc[k] = (acc[k] || 0) + 1; return acc; }, {}) }
+}

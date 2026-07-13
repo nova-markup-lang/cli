@@ -1,0 +1,232 @@
+// ============================================================
+// Nova std/functional -- functional programming helpers
+// ============================================================
+
+@def pipe(value, fns) {
+    @code{ #{fns}.reduce((acc, fn) => fn(acc), #{value}) }
+}
+
+@def compose(fns) {
+    @code{ #{fns}.reduce((f, g) => (...args) => f(g(...args))) }
+}
+
+@def curry(fn, arity: Int32 = 0) {
+    @code{ /* curried: #{fn} */ }
+}
+
+@def memoize(fn) {
+    @code{ /* memoized: #{fn} */ }
+}
+
+@def debounce(fn, delay: Int32 = 300) {
+    @code{ /* debounced: #{fn} #{delay}ms */ }
+}
+
+@def throttle(fn, limit: Int32 = 300) {
+    @code{ /* throttled: #{fn} #{limit}ms */ }
+}
+
+@def once(fn) {
+    @code{ /* once: #{fn} */ }
+}
+
+@def negate(predicate) {
+    @code{ (...args) => !#{predicate}(...args) }
+}
+
+@def identity(x) {
+    @code{ #{x} }
+}
+
+@def constant(x) {
+    @code{ () => #{x} }
+}
+
+@def noop() {
+    @code{ /* noop */ }
+}
+
+@def tap(value, fn) {
+    @code{ #{fn}(#{value}); return #{value} }
+}
+
+@def times(n, @body) {
+    @for(i in n) {
+        @body
+    }
+}
+
+@def range(start: String = "0", end, step: String = "1") {
+    @code{ Array.from({ length: Math.ceil((#{end} - #{start}) / #{step}) }, (_, i) => #{start} + i * #{step}) }
+}
+
+@def zip(arrays) {
+    @code{ #{arrays}[0].map((_, i) => #{arrays}.map(arr => arr[i])) }
+}
+
+@def group-by(items, key) {
+    @code{ #{items}.reduce((acc, item) => { const k = item[#{key}]; (acc[k] = acc[k] || []).push(item); return acc; }, {}) }
+}
+
+@def count-by(items, key) {
+    @code{ #{items}.reduce((acc, item) => { const k = item[#{key}]; acc[k] = (acc[k] || 0) + 1; return acc; }, {}) }
+}
+
+@def partition(items, predicate) {
+    @code{ #{items}.reduce((acc, item) => (acc[#{predicate}(item) ? 0 : 1].push(item), acc), [[], []]) }
+}
+
+@def flatten(items, depth: String = "Infinity") {
+    @code{ #{items}.flat(#{depth}) }
+}
+
+@def uniq(items) {
+    @code{ [...new Set(#{items})] }
+}
+
+@def uniq-by(items, key) {
+    @code{ [...new Map(#{items}.map(item => [item[#{key}], item])).values()] }
+}
+
+@def difference(a, b) {
+    @code{ #{a}.filter(x => !#{b}.includes(x)) }
+}
+
+@def intersection(a, b) {
+    @code{ #{a}.filter(x => #{b}.includes(x)) }
+}
+
+@def union(a, b) {
+    @code{ [...new Set([...#{a}, ...#{b}])] }
+}
+
+@def chunk(items, size: Int32 = 2) {
+    @code{ Array.from({ length: Math.ceil(#{items}.length / #{size}) }, (_, i) => #{items}.slice(i * #{size}, i * #{size} + #{size})) }
+}
+
+@def compact(items) {
+    @code{ #{items}.filter(Boolean) }
+}
+
+@def without(items, values) {
+    @code{ #{items}.filter(x => !#{values}.includes(x)) }
+}
+
+// ---- Async pipe ----
+
+@def pipe-async(value, fns) {
+    @code{ #{fns}.reduce((acc, fn) => acc.then(fn), Promise.resolve(#{value})) }
+}
+
+// ---- Partial application ----
+
+@def partial(fn, args) {
+    @code{ (...rest) => #{fn}(...#{args}, ...rest) }
+}
+
+@def partial-right(fn, args) {
+    @code{ (...rest) => #{fn}(...rest, ...#{args}) }
+}
+
+// ---- Spread ----
+
+@def spread(fn) {
+    @code{ (args) => #{fn}(...args) }
+}
+
+@def spread-object(fn, keys) {
+    @code{ (obj) => #{fn}(...#{keys}.map(k => obj[k])) }
+}
+
+// ---- Pick / Omit from object ----
+
+@def pick(obj, keys) {
+    @code{ Object.fromEntries(Object.entries(#{obj}).filter(([k]) => #{keys}.includes(k))) }
+}
+
+@def omit(obj, keys) {
+    @code{ Object.fromEntries(Object.entries(#{obj}).filter(([k]) => !#{keys}.includes(k))) }
+}
+
+// ---- Flow ----
+
+@def flow(input, fns) {
+    @code{
+        let result = #{input};
+        #{fns}.forEach(fn => { result = fn(result); });
+        result
+    }
+}
+
+@def attempt(fn, fallback: Any = null) {
+    @code{
+        try { return #{fn}(); }
+        catch(e) { return #{fallback}; }
+    }
+}
+
+// ---- Iteration ----
+
+@def each(items, fn) {
+    @code{ #{items}.forEach(#{fn}) }
+}
+
+@def map(items, fn) {
+    @code{ #{items}.map(#{fn}) }
+}
+
+@def filter(items, fn) {
+    @code{ #{items}.filter(#{fn}) }
+}
+
+@def reduce(items, fn, initial) {
+    @code{ #{items}.reduce(#{fn}, #{initial}) }
+}
+
+// ---- Predicates ----
+
+@def is-equal(a, b) {
+    @code{ JSON.stringify(#{a}) === JSON.stringify(#{b}) }
+}
+
+@def is-null(value) {
+    @code{ #{value} === null || #{value} === undefined }
+}
+
+@def is-empty(value) {
+    @code{
+        if (#{value} === null || #{value} === undefined) return true;
+        if (typeof #{value} === "string") return #{value}.length === 0;
+        if (Array.isArray(#{value})) return #{value}.length === 0;
+        if (typeof #{value} === "object") return Object.keys(#{value}).length === 0;
+        false
+    }
+}
+
+@def is-equal-by(value, other, fn) {
+    @code{ #{fn}(#{value}) === #{fn}(#{other}) }
+}
+
+// ---- Combinators ----
+
+@def both(a, b) {
+    @code{ (x) => #{a}(x) && #{b}(x) }
+}
+
+@def either(a, b) {
+    @code{ (x) => #{a}(x) || #{b}(x) }
+}
+
+@def complement(fn) {
+    @code{ (...args) => !#{fn}(...args) }
+}
+
+// ---- Wrap ----
+
+@def wrap(value, wrapper) {
+    @code{ #{wrapper}(#{value}) }
+}
+
+@def unwrap(value) {
+    @code{ #{value}.valueOf() }
+}

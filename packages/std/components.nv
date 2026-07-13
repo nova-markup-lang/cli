@@ -1,0 +1,93 @@
+// ============================================================
+// Nova std/components -- reusable document components
+// ============================================================
+
+@def alert(level: String = "info", msg) {
+    @div(style: "border-left: 4px solid var(--nova-alert-#{level}); padding: 12px 16px; margin: 12px 0; background: var(--nova-alert-bg); border-radius: 4px;") {
+        @strong "#{level}: "
+        #{msg}
+    }
+}
+
+@def info-box(msg) {
+    @alert(level: "info", msg)
+}
+
+@def warning-box(msg) {
+    @alert(level: "warning", msg)
+}
+
+@def error-box(msg) {
+    @alert(level: "error", msg)
+}
+
+@def success-box(msg) {
+    @alert(level: "success", msg)
+}
+
+@def badge(text, color: String = "#0366d6") {
+    @span(style: "display: inline-block; padding: 2px 8px; font-size: 0.8em; font-weight: 600; color: #fff; background: #{color}; border-radius: 10px;") {
+        #{text}
+    }
+}
+
+@def kbd(key) {
+    @kbd(style: "display: inline-block; padding: 2px 6px; font-size: 0.85em; font-family: monospace; background: #f0f0f0; border: 1px solid #ccc; border-radius: 3px; box-shadow: 0 1px 0 #bbb;") {
+        #{key}
+    }
+}
+
+@def tag-label(text) {
+    @span(style: "display: inline-block; padding: 1px 6px; font-size: 0.8em; color: #555; background: #e8e8e8; border-radius: 3px;") {
+        #{text}
+    }
+}
+
+@def progress(value, max: Int32 = 100) {
+    @div(style: "border: 1px solid #ddd; border-radius: 4px; height: 20px; width: 100%; background: #f0f0f0; overflow: hidden;") {
+        @div(style: "width: #{value}/#{max} * 100%; height: 100%; background: #4caf50; border-radius: 4px;")
+    }
+}
+
+@def card(title, @body) {
+    @div(style: "border: 1px solid #e0e0e0; border-radius: 8px; padding: 16px; margin: 12px 0; box-shadow: 0 2px 4px rgba(0,0,0,0.1);") {
+        @if(title) {
+            @strong "#{title}"
+        }
+        @body
+    }
+}
+
+@def tooltip(text, tip) {
+    @span(style: "position: relative; cursor: help; border-bottom: 1px dotted #999;", title: "#{tip}") {
+        #{text}
+    }
+}
+
+@def quote(text, author: Any = null) {
+    @blockquote(style: "border-left: 4px solid #ccc; margin: 1em 0; padding: 0.5em 1em; color: #555;") {
+        #{text}
+        @if(author) {
+            @br
+            @em "-- #{author}"
+        }
+    }
+}
+
+@def code-block(lang: Any = null, code) {
+    @pre(style: "background: #f5f5f5; padding: 1em; border-radius: 4px; overflow-x: auto;") {
+        @code {
+            #{code}
+        }
+    }
+}
+
+@def figure(src, alt: Any = null, caption: Any = null) {
+    @div(style: "text-align: center; margin: 1em 0;") {
+        @img(src: src, alt: alt)
+        @if(caption) {
+            @br
+            @em(style: "color: #666; font-size: 0.9em;"){ #{caption} }
+        }
+    }
+}

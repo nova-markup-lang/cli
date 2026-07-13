@@ -1,0 +1,15 @@
+{
+  "name": "@nova-lang/markdown",
+  "version": "0.1.0",
+  "description": "Nova Markdown utilities — convert HTML to/from Markdown, render, and process markdown content",
+  "license": "MIT",
+  "keywords": ["nova", "markdown", "md", "render", "convert"],
+  "files": ["*.nv", "README.md"],
+  "publishConfig": {
+    "access": "public"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/nova-lang/markdown.git"
+  }
+}

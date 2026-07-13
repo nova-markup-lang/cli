@@ -1,0 +1,88 @@
+@meta {
+    title: "Nova 语言白皮书"
+    authors: ["Li Hua", "Zhang Wei"]
+    version: 1.0
+}
+
+@use "nova/std"
+
+@page {
+    @title "Nova 语言白皮书"
+
+    @abstract {
+        @p Nova 是一种全新的可编程标记语言。它统一了文档与数据，提供前所未有的编写体验。
+        @p 详见 core design 的设计讨论。
+    }
+
+    @chapter(id: "intro") {
+        @title "简介"
+        @label(sec:intro)
+
+        @p 本文介绍 Nova 的语法及设计理念。
+        @p 数学示例：$E = mc^2$
+        @p 展示公式：$$ \sum_{i=1}^n i = \frac{n(n+1)}{2} $$
+        @p 内联格式：@em{强调} 和 @strong{粗体}，还有 @code{print(x)}。
+    }
+
+    @chapter(id: "design") {
+        @title "核心设计"
+        @label(sec:design)
+
+        @p 核心架构基于统一函数式块。
+
+        @table(caption: "主流语言对比表") {
+            @header { 特性, HTML, YAML, TeX, Nova }
+            @row { 标签, 是, 否, 是, 是 }
+            @row { 缩进块, 否, 是, 部分, 是 }
+            @row { 数学, 否, 否, 是, 是 }
+            @row { 类型定义, 否, 否, 否, 是 }
+        }
+
+        @section(id: "macros") {
+            @title "宏与变量"
+            @p Nova 支持强大的宏系统。
+        }
+
+        @section(id: "lists") {
+            @title "列表功能"
+            @p 无序列表示例：
+            @ul {
+                - 苹果
+                - 香蕉
+                - 橘子
+            }
+            @p 有序列表示例：
+            @ol {
+                + 第一步
+                + 第二步
+                + 第三步
+            }
+        }
+    }
+
+    @chapter(id: "api") {
+        @title "数据模型与接口"
+        @p Nova 可直接定义强类型消息：
+
+        @schema(Person) {
+            id: Int32 @1
+            name: String @2 = ""
+            email: String? @3
+            tags: List<String> @4
+        }
+
+        @p 服务接口定义：
+
+        @service(UserAPI) {
+            getUser(id: Int32) -> Person
+            listUsers() -> List<Person>
+        }
+    }
+
+    @bibliography {
+        @entry(key: lamport94, type: book,
+                author: "Leslie Lamport",
+                title: "LATEX: A Document Preparation System",
+                year: 1994)
+    }
+}

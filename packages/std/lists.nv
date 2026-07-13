@@ -1,0 +1,223 @@
+// ============================================================
+// Nova std/lists -- list/collection utilities
+// ============================================================
+
+@def list-length(items) {
+    @span(class: "nova-list"){ #{items}.length }
+}
+
+@def list-first(items) {
+    @span(class: "nova-list"){ #{items}.first() }
+}
+
+@def list-last(items) {
+    @span(class: "nova-list"){ #{items}.last() }
+}
+
+@def list-get(items, idx) {
+    @span(class: "nova-list"){ #{items}.at(#{idx}) }
+}
+
+@def list-push(items, item) {
+    @span(class: "nova-list"){ #{items}.concat(#{item}) }
+}
+
+@def list-reverse(items) {
+    @span(class: "nova-list"){ #{items}.reverse() }
+}
+
+@def list-sort(items) {
+    @span(class: "nova-list"){ #{items}.sort() }
+}
+
+@def list-join(items, sep: String = ", ") {
+    @span(class: "nova-list"){ #{items}.join(#{sep}) }
+}
+
+@def list-slice(items, start, end: Any = null) {
+    @span(class: "nova-list"){ #{items}.slice(#{start}, #{end}) }
+}
+
+@def list-map(items, fn) {
+    @span(class: "nova-list"){ #{items}.map(#{fn}) }
+}
+
+@def list-filter(items, fn) {
+    @span(class: "nova-list"){ #{items}.filter(#{fn}) }
+}
+
+@def list-reduce(items, fn, initial) {
+    @span(class: "nova-list"){ #{items}.reduce(#{fn}, #{initial}) }
+}
+
+@def list-every(items, fn) {
+    @span(class: "nova-list"){ #{items}.every(#{fn}) }
+}
+
+@def list-some(items, fn) {
+    @span(class: "nova-list"){ #{items}.some(#{fn}) }
+}
+
+@def list-includes(items, item) {
+    @span(class: "nova-list"){ #{items}.includes(#{item}) }
+}
+
+@def list-unique(items) {
+    @span(class: "nova-list"){ new Set(#{items}) }
+}
+
+@def list-flatten(items) {
+    @span(class: "nova-list"){ #{items}.flat(Infinity) }
+}
+
+@def list-chunk(items, size) {
+    @span(class: "nova-list"){ #{items}.chunk(#{size}) }
+}
+
+// ---- Find / Index ----
+
+@def list-find(items, fn) {
+    @code{ #{items}.find(#{fn}) }
+}
+
+@def list-find-index(items, fn) {
+    @code{ #{items}.findIndex(#{fn}) }
+}
+
+@def list-index-of(items, item) {
+    @code{ #{items}.indexOf(#{item}) }
+}
+
+@def list-last-index-of(items, item) {
+    @code{ #{items}.lastIndexOf(#{item}) }
+}
+
+// ---- Take / Drop ----
+
+@def list-take(items, n: Int32 = 1) {
+    @code{ #{items}.slice(0, #{n}) }
+}
+
+@def list-take-right(items, n: Int32 = 1) {
+    @code{ #{items}.slice(-#{n}) }
+}
+
+@def list-drop(items, n: Int32 = 1) {
+    @code{ #{items}.slice(#{n}) }
+}
+
+@def list-drop-right(items, n: Int32 = 1) {
+    @code{ #{items}.slice(0, -#{n}) }
+}
+
+// ---- Insert / Remove ----
+
+@def list-insert(items, index, item) {
+    @code{ [...#{items}.slice(0, #{index}), #{item}, ...#{items}.slice(#{index})] }
+}
+
+@def list-remove(items, index) {
+    @code{ #{items}.filter((_, i) => i !== #{index}) }
+}
+
+@def list-remove-item(items, item) {
+    @code{ #{items}.filter(x => x !== #{item}) }
+}
+
+@def list-replace(items, index, item) {
+    @code{ #{items}.map((x, i) => i === #{index} ? #{item} : x) }
+}
+
+// ---- Zip / Unzip ----
+
+@def list-zip(a, b) {
+    @code{ #{a}.map((x, i) => [x, #{b}[i]]) }
+}
+
+@def list-zip-with(a, b, fn) {
+    @code{ #{a}.map((x, i) => #{fn}(x, #{b}[i])) }
+}
+
+@def list-unzip(pairs) {
+    @code{ [#{pairs}.map(p => p[0]), #{pairs}.map(p => p[1])] }
+}
+
+// ---- Sort / Order ----
+
+@def list-sort-by(items, fn) {
+    @code{ [...#{items}].sort((a, b) => #{fn}(a) < #{fn}(b) ? -1 : #{fn}(a) > #{fn}(b) ? 1 : 0) }
+}
+
+@def list-sort-desc(items) {
+    @code{ [...#{items}].sort((a, b) => b - a) }
+}
+
+@def list-shuffle(items) {
+    @code{ [...#{items}].sort(() => Math.random() - 0.5) }
+}
+
+// ---- Math on lists ----
+
+@def list-min(items) {
+    @code{ Math.min(...#{items}) }
+}
+
+@def list-max(items) {
+    @code{ Math.max(...#{items}) }
+}
+
+@def list-sum(items) {
+    @code{ #{items}.reduce((a, b) => a + b, 0) }
+}
+
+@def list-avg(items) {
+    @code{ #{items}.reduce((a, b) => a + b, 0) / #{items}.length }
+}
+
+// ---- Set operations ----
+
+@def list-difference(a, b) {
+    @code{ #{a}.filter(x => !#{b}.includes(x)) }
+}
+
+@def list-intersection(a, b) {
+    @code{ #{a}.filter(x => #{b}.includes(x)) }
+}
+
+@def list-union(a, b) {
+    @code{ [...new Set([...#{a}, ...#{b}])] }
+}
+
+@def list-symmetric-difference(a, b) {
+    @code{ #{a}.filter(x => !#{b}.includes(x)).concat(#{b}.filter(x => !#{a}.includes(x))) }
+}
+
+// ---- Partition / Flatten ----
+
+@def list-partition(items, fn) {
+    @code{ #{items}.reduce((acc, item) => (acc[#{fn}(item) ? 0 : 1].push(item), acc), [[], []]) }
+}
+
+@def list-compact(items) {
+    @code{ #{items}.filter(Boolean) }
+}
+
+// ---- Nth / Sample ----
+
+@def list-nth(items, n) {
+    @code{ #{items}.at(#{n}) }
+}
+
+@def list-sample(items) {
+    @code{ #{items}[Math.floor(Math.random() * #{items}.length)] }
+}
+
+@def list-sample-size(items, n: Int32 = 1) {
+    @code{ [...#{items}].sort(() => Math.random() - 0.5).slice(0, #{n}) }
+}
+
+// ---- Flatten ----
+
+@def list-flat-map(items, fn) {
+    @code{ #{items}.flatMap(#{fn}) }
+}

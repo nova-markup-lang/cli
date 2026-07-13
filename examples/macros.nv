@@ -1,0 +1,99 @@
+@meta {
+    title: "Nova 宏与模板测试"
+    date: 2026-06-20
+}
+
+@page {
+    @title "宏与模板测试"
+
+    @section(id: "simple-macros") {
+        @title "简单宏"
+        @p 定义问候宏：
+        @def greet(name) {
+            @p "您好，#{name}！欢迎使用 Nova。"
+        }
+
+        @p 调用宏：
+        @greet("张三")
+        @greet("李四")
+        @greet("王五")
+    }
+
+    @section(id: "macro-kwargs") {
+        @title "带关键字参数的宏"
+        @def button(label: String = "点击", @content) {
+            @div(style: "border: 1px solid #ccc; padding: 8px 16px; border-radius: 4px; display: inline-block;") {
+                @strong "#{label}"
+                @content
+            }
+        }
+
+        @p 使用默认标签：
+        @button {}
+        @p 自定义标签：
+        @button(label: "提交表单") {}
+    }
+
+    @section(id: "macro-complex") {
+        @title "复杂宏"
+        @def card(title: String = "卡片", @content) {
+            @div(style: "border: 1px solid #ddd; border-radius: 8px; padding: 16px; margin: 8px 0;") {
+                @div(style: "font-size: 1.2em; font-weight: bold; border-bottom: 1px solid #eee; padding-bottom: 8px; margin-bottom: 8px;") {
+                    @strong "#{title}"
+                }
+                @div(style: "line-height: 1.6;") {
+                    @content
+                }
+            }
+        }
+
+        @p 卡片宏调用：
+        @card(title: "重要通知") {
+            @p 这是一条重要信息，请所有相关人员注意查收。
+            @p 如有疑问，请联系管理员。
+        }
+
+        @card(title: "系统状态") {
+            @p 系统运行正常。
+            @ul {
+                - CPU 使用率：45%
+                - 内存使用率：62%
+                - 磁盘使用率：78%
+            }
+        }
+    }
+
+    @section(id: "nested-macros") {
+        @title "宏嵌套"
+        @def warning(msg) {
+            @div(style: "border-left: 4px solid #ff9800; background: #fff3e0; padding: 12px; margin: 8px 0;") {
+                @strong "警告："
+                #{msg}
+            }
+        }
+
+        @def info(msg) {
+            @div(style: "border-left: 4px solid #2196f3; background: #e3f2fd; padding: 12px; margin: 8px 0;") {
+                @strong "提示："
+                #{msg}
+            }
+        }
+
+        @p 使用宏：
+        @info("系统将在 5 分钟后进行维护。")
+        @warning("请保存所有未完成的工作。")
+    }
+
+    @section(id: "macro-defaults") {
+        @title "带默认值的宏"
+        @def progress(value: Float64 = 0, label: String = "进度") {
+            @div(style: "margin: 8px 0;") {
+                @p "#{label}：#{value}%"
+            }
+        }
+
+        @progress
+        @progress(value: 50, label: "加载中")
+        @progress(value: 100, label: "完成")
+    }
+}

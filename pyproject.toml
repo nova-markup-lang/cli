@@ -1,0 +1,19 @@
+[project]
+name = "nova"
+version = "0.1.0"
+description = "Nova: Nested Ordered Versatile Architecture - a programmable markup language"
+authors = [
+    {name = "Nova Team"},
+]
+requires-python = ">=3.10"
+dependencies = []
+
+[project.scripts]
+nova = "nova.cli:main"
+
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["."]

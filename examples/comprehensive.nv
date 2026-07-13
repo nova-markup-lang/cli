@@ -1,0 +1,110 @@
+@meta {
+    title: "Nova 规范全面测试"
+    date: 2026-06-20
+    debug: true
+}
+
+@page {
+    @title "Nova 全面测试"
+
+    @section(id: "basics") {
+        @title "一、基础语法"
+
+        @p 字符串："双引号" 和 '单引号'
+        @p 数字：42 3.14 6.02e23 0xAB
+        @p 布尔：true false null
+        @p 注释：// 单行注释 和 /* 多行注释 */
+
+        @p 内联格式：@em{强调}、@strong{粗体}、@code{代码}
+        @p 带属性的链接：@a(href: "https://nova-lang.org"){Nova 语言}
+        @p 数学行内：$E = mc^2$
+        @p 数学展示：$$ \sum_{i=1}^n i = \frac{n(n+1)}{2} $$
+    }
+
+    @section(id: "blocks") {
+        @title "二、块与嵌套"
+
+        @div {
+            @p 第一层嵌套
+            @div {
+                @p 第二层嵌套
+                @div {
+                    @p 第三层嵌套
+                }
+            }
+        }
+    }
+
+    @section(id: "tables") {
+        @title "三、表格"
+
+        @p 带表头的块表：
+        @table(caption: "数据对比") {
+            @header { 项目, 数值, 备注 }
+            @row { Alpha, 100, 已完成 }
+            @row { Beta, 200, 进行中 }
+            @row { Gamma, 300, 未开始 }
+        }
+
+        @p 内联二维数组（CSV风格）：
+        @table {
+            [["姓名", "年龄"],
+             ["张三", 30],
+             ["李四", 25]]
+        }
+    }
+
+    @section(id: "lists") {
+        @title "四、列表"
+
+        @p 无序列表：
+        @ul {
+            - 苹果
+            - 香蕉
+            - 橘子
+        }
+
+        @p 有序列表：
+        @ol {
+            + 第一步
+            + 第二步
+            + 第三步
+        }
+    }
+
+    @section(id: "labels") {
+        @title "五、标签与引用"
+        @label(sec:references)
+
+        @p 本节被标记为 @ref(sec:references)。
+
+        @p 参考文献引用：@cite(lamport94)。
+    }
+
+    @if(true) {
+        @p 条件判断：这个段落始终显示。
+    }
+
+    @section(id: "schemas") {
+        @title "六、类型定义"
+
+        @schema(Person) {
+            id: Int32 @1
+            name: String @2 = ""
+            email: String? @3
+            tags: List<String> @4
+        }
+
+        @service(UserAPI) {
+            getUser(id: Int32) -> Person
+            listUsers() -> List<Person>
+        }
+    }
+
+    @bibliography {
+        @entry(key: lamport94, type: book,
+                author: "Leslie Lamport",
+                title: "LATEX: A Document Preparation System",
+                year: 1994)
+    }
+}

@@ -1,0 +1,113 @@
+// ============================================================
+// Nova std/control -- control flow utilities
+// ============================================================
+
+@def when(cond, then-val, else-val: Any = null) {
+    @if(cond) {
+        @span(class: "nova-control"){ #{then-val} }
+    }
+    @else {
+        @span(class: "nova-control"){ #{else-val} }
+    }
+}
+
+@def unless(cond, body) {
+    @if(!cond) {
+        #{body}
+    }
+}
+
+@def switch(value, cases) {
+    @code{ #{value} -> #{cases} }
+}
+
+@def try-do(fn, fallback: Any = null) {
+    @code{ try(#{fn}) catch(#{fallback}) }
+}
+
+@def times(n, @body) {
+    @for(i in n) {
+        @body
+    }
+}
+
+@def repeat(n, text) {
+    @for(i in n) {
+        #{text}
+    }
+}
+
+@def with-default(val, default) {
+    @if(@defined(val)) {
+        #{val}
+    }
+    @else {
+        #{default}
+    }
+}
+
+@def unless-null(val, body) {
+    @if(val != null) {
+        #{body}
+    }
+}
+
+@def cond(cond, yes, no) {
+    @if(cond) { #{yes} } @else { #{no} }
+}
+
+@def not(val) {
+    @if(val) { false } @else { true }
+}
+
+// ---- Match ----
+
+@def match(value, patterns) {
+    @code{
+        const pairs = #{patterns};
+        for (const [k, v] of pairs) {
+            if (k === #{value} || (typeof k === "function" && k(#{value}))) return typeof v === "function" ? v(#{value}) : v;
+        }
+        null
+    }
+}
+
+@def try-catch(fn, fallback: Any = null) {
+    @code{
+        try { return #{fn}() }
+        catch(e) { return #{fallback} }
+    }
+}
+
+// ---- Retry ----
+
+@def retry(fn, attempts: Int32 = 3, delay: Int32 = 1000) {
+    @code{
+        let lastErr;
+        for (let i = 0; i < #{attempts}; i++) {
+            try { return #{fn}(); }
+            catch(e) { lastErr = e; if (i < #{attempts} - 1) new Promise(r => setTimeout(r, #{delay})); }
+        }
+        throw lastErr;
+    }
+}
+
+// ---- Async ----
+
+@def delay(ms: Int32 = 1000) {
+    @code{ new Promise(r => setTimeout(r, #{ms})) }
+}
+
+// ---- Ternaries ----
+
+@def if-else(cond, yes, no) {
+    @if(cond) { #{yes} } @else { #{no} }
+}
+
+@def select(cond, a, b) {
+    @if(cond) { #{a} } @else { #{b} }
+}
+
+@def coalesce(items) {
+    @code{ #{items}.find(x => x !== null && x !== undefined) }
+}

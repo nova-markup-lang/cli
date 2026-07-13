@@ -1,0 +1,19 @@
+{
+  "name": "@nova-lang/schema",
+  "version": "0.4.1",
+  "description": "Nova schema library — type definitions, validation helpers, and code generation templates",
+  "license": "MIT",
+  "keywords": ["nova", "schema", "types", "code-generation"],
+  "files": ["*.nv", "README.md"],
+  "main": "main.nv",
+  "nova": {
+    "main": "main.nv"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/nova-lang/schema.git"
+  }
+}

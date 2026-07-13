@@ -1,0 +1,15 @@
+{
+  "name": "@nova-lang/http",
+  "version": "0.1.0",
+  "description": "Nova HTTP client library — fetch, request helpers, URL utilities, and API client patterns",
+  "license": "MIT",
+  "keywords": ["nova", "http", "fetch", "api", "rest", "client"],
+  "files": ["*.nv", "README.md"],
+  "publishConfig": {
+    "access": "public"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/nova-lang/http.git"
+  }
+}

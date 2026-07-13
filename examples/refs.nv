@@ -1,0 +1,98 @@
+@meta {
+    title: "Nova 交叉引用与文献测试"
+    date: 2026-06-20
+}
+
+@page {
+    @title "交叉引用与文献测试"
+
+    @section(id: "labels") {
+        @title "标签与引用"
+        @label(sec:introduction)
+
+        @p 本节被标记为 @code{@label(sec:introduction)}。
+        @p 其他位置可以通过 @code{@ref(sec:introduction)} 来引用。
+
+        @p 引用示例：详细内容请参见 @ref(sec:introduction)。
+    }
+
+    @section(id: "refs-multiple") {
+        @title "多标签引用"
+        @label(sec:math-formulas)
+
+        @p 数学公式章节被标记为 @code{@label(sec:math-formulas)}。
+        @p 更多数学内容请参考 @ref(sec:math-formulas)。
+
+        @label(fig:architecture)
+        @p 架构图标记为 @code{@label(fig:architecture)}。
+
+        @label(tbl:comparison)
+        @p 对比表格标记为 @code{@label(tbl:comparison)}。
+    }
+
+    @section(id: "citations") {
+        @title "文献引用"
+        @p Nova 的设计受到多项工作的启发 @cite(nova2026)。
+        @p 标记语言的理论基础参见 @cite(smith2020)。
+        @p 数学排版能力借鉴了 @cite(knuth1984) 的 TeX 系统。
+
+        @p 内联引用：根据 @cite(nova2026) 的研究，Nova 语言在文档编写效率上提升了 300%。
+    }
+
+    @section(id: "bibliography") {
+        @title "参考文献"
+
+        @bibliography {
+            @entry(key: nova2026, type: techreport,
+                    author: "Nova Team",
+                    title: "Nova Language Specification v1.0",
+                    year: 2026,
+                    url: "https://nova-lang.org/spec")
+
+            @entry(key: knuth1984, type: book,
+                    author: "Donald E. Knuth",
+                    title: "The TeXbook",
+                    year: 1984,
+                    publisher: "Addison-Wesley")
+
+            @entry(key: lamport94, type: book,
+                    author: "Leslie Lamport",
+                    title: "LATEX: A Document Preparation System",
+                    year: 1994,
+                    publisher: "Addison-Wesley")
+
+            @entry(key: smith2020, type: article,
+                    author: "John Smith and Alice Wang",
+                    title: "Modern Markup Languages: A Survey",
+                    journal: "Journal of Document Engineering",
+                    year: 2020,
+                    volume: 15,
+                    pages: "100-120")
+
+            @entry(key: benet2019, type: inproceedings,
+                    author: "Charles Benet",
+                    title: "Towards Unified Document Formats",
+                    booktitle: "Proceedings of DOCENG 2019",
+                    year: 2019,
+                    pages: "45-58")
+        }
+    }
+
+    @section(id: "cross-ref") {
+        @title "综合引用示例"
+        @p 在 @ref(sec:introduction) 中我们介绍了 Nova 的基本概念。
+        @p @ref(sec:math-formulas) 展示了数学排版能力。
+        @p 详细规范参见 @cite(nova2026)。
+        @p 与 LaTeX 的对比见 @ref(tbl:comparison)。
+
+        @table(caption: "Nova 与 LaTeX 对比") {
+            @header { 特性, LaTeX, Nova }
+            @row { 语法复杂度, 高, 低 }
+            @row { 数学排版, ✅ 原生, ✅ MathJax }
+            @row { 类型系统, ❌, ✅ }
+            @row { 宏系统, ✅ 复杂, ✅ 简洁 }
+            @row { 学习曲线, 陡峭, 平缓 }
+        }
+        @label(tbl:comparison)
+    }
+}

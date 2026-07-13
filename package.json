@@ -1,0 +1,51 @@
+{
+  "name": "@nova-lang/cli",
+  "version": "1.7.4",
+  "description": "Nova: Nested Ordered Versatile Architecture — a programmable markup language CLI",
+  "author": "Nova Lang Team",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/nova-lang/cli.git"
+  },
+  "bugs": {
+    "url": "https://github.com/nova-lang/cli/issues"
+  },
+  "homepage": "https://nova-lang.org",
+  "keywords": [
+    "markup",
+    "markdown",
+    "typesetting",
+    "document",
+    "schema",
+    "code-generation"
+  ],
+  "main": "lib/index.js",
+  "bin": {
+    "nova": "bin/nova.js"
+  },
+  "scripts": {
+    "test": "node --test 'test/*.test.js'",
+    "coverage": "node --experimental-test-coverage --test 'test/*.test.js'",
+    "lint": "eslint --config eslint.config.mjs lib/ bin/",
+    "lint:fix": "eslint --config eslint.config.mjs --fix lib/ bin/",
+    "format": "prettier --check 'lib/**/*.js' 'bin/**/*.js'",
+    "format:write": "prettier --write 'lib/**/*.js' 'bin/**/*.js'",
+    "typecheck": "tsc --noEmit"
+  },
+  "files": [
+    "bin/",
+    "lib/",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@types/node": "^26.1.1",
+    "eslint": "^10.6.0",
+    "prettier": "^3.9.5",
+    "typescript": "^6.0.3"
+  }
+}

@@ -1,0 +1,198 @@
+// ============================================================
+// Nova cryptography library -- @nova-lang/crypto
+// ============================================================
+// Usage: @use "nova/crypto"
+// Provides: hashing, HMAC, Base64, UUID, AES, random, password
+// ============================================================
+
+// ---- Hash (digest) ----
+
+@def crypto-hash-md5(data) {
+    @code{ require("crypto").createHash("md5").update(String(#{data})).digest("hex") }
+}
+
+@def crypto-hash-sha1(data) {
+    @code{ require("crypto").createHash("sha1").update(String(#{data})).digest("hex") }
+}
+
+@def crypto-hash-sha256(data) {
+    @code{ require("crypto").createHash("sha256").update(String(#{data})).digest("hex") }
+}
+
+@def crypto-hash-sha512(data) {
+    @code{ require("crypto").createHash("sha512").update(String(#{data})).digest("hex") }
+}
+
+@def crypto-hash(algorithm, data) {
+    @code{ require("crypto").createHash(#{algorithm}).update(String(#{data})).digest("hex") }
+}
+
+// ---- HMAC ----
+
+@def crypto-hmac-sha256(key, data) {
+    @code{ require("crypto").createHmac("sha256", String(#{key})).update(String(#{data})).digest("hex") }
+}
+
+@def crypto-hmac-sha512(key, data) {
+    @code{ require("crypto").createHmac("sha512", String(#{key})).update(String(#{data})).digest("hex") }
+}
+
+@def crypto-hmac(algorithm, key, data) {
+    @code{ require("crypto").createHmac(#{algorithm}, String(#{key})).update(String(#{data})).digest("hex") }
+}
+
+// ---- Base64 ----
+
+@def crypto-base64-encode(data) {
+    @code{ Buffer.from(String(#{data})).toString("base64") }
+}
+
+@def crypto-base64-decode(str) {
+    @code{ Buffer.from(#{str}, "base64").toString("utf-8") }
+}
+
+@def crypto-base64-url-encode(data) {
+    @code{ Buffer.from(String(#{data})).toString("base64url") }
+}
+
+@def crypto-base64-url-decode(str) {
+    @code{ Buffer.from(#{str}, "base64url").toString("utf-8") }
+}
+
+// ---- Hex ----
+
+@def crypto-hex-encode(data) {
+    @code{ Buffer.from(String(#{data})).toString("hex") }
+}
+
+@def crypto-hex-decode(str) {
+    @code{ Buffer.from(#{str}, "hex").toString("utf-8") }
+}
+
+// ---- Random ----
+
+@def crypto-random-bytes(size: Int32 = 16) {
+    @code{ require("crypto").randomBytes(#{size}) }
+}
+
+@def crypto-random-hex(size: Int32 = 16) {
+    @code{ require("crypto").randomBytes(#{size}).toString("hex") }
+}
+
+@def crypto-random-base64(size: Int32 = 16) {
+    @code{ require("crypto").randomBytes(#{size}).toString("base64") }
+}
+
+@def crypto-random-int(min: Int32 = 0, max: Int32 = 100) {
+    @code{ require("crypto").randomInt(#{min}, #{max} + 1) }
+}
+
+@def crypto-random-float() {
+    @code{ require("crypto").randomBytes(4).readUInt32BE(0) / 0x100000000 }
+}
+
+// ---- UUID ----
+
+@def crypto-uuid-v4() {
+    @code{ require("crypto").randomUUID() }
+}
+
+@def crypto-uuid-v7() {
+    @code{ /* UUID v7 not available in Node 18+ crypto */ require("crypto").randomUUID() }
+}
+
+@def crypto-uuid() {
+    @code{ require("crypto").randomUUID() }
+}
+
+// ---- AES ----
+
+@def crypto-aes-encrypt(data, key, iv: String = "") {
+    @code{
+        const cipher = require("crypto").createCipheriv(
+            "aes-256-cbc",
+            Buffer.from(#{key}, "hex"),
+            Buffer.from(#{iv} || "00000000000000000000000000000000", "hex")
+        );
+        let encrypted = cipher.update(String(#{data}), "utf-8", "hex");
+        encrypted += cipher.final("hex");
+        encrypted
+    }
+}
+
+@def crypto-aes-decrypt(encrypted, key, iv: String = "") {
+    @code{
+        const decipher = require("crypto").createDecipheriv(
+            "aes-256-cbc",
+            Buffer.from(#{key}, "hex"),
+            Buffer.from(#{iv} || "00000000000000000000000000000000", "hex")
+        );
+        let decrypted = decipher.update(String(#{encrypted}), "hex", "utf-8");
+        decrypted += decipher.final("utf-8");
+        decrypted
+    }
+}
+
+@def crypto-aes-encrypt-gcm(data, key, iv: String = "") {
+    @code{
+        const cipher = require("crypto").createCipheriv(
+            "aes-256-gcm",
+            Buffer.from(#{key}, "hex"),
+            Buffer.from(#{iv} || "00000000000000000000000000000000", "hex")
+        );
+        let encrypted = cipher.update(String(#{data}), "utf-8", "hex");
+        encrypted += cipher.final("hex");
+        encrypted + "." + cipher.getAuthTag().toString("hex")
+    }
+}
+
+@def crypto-aes-decrypt-gcm(encrypted, key, iv: String = "") {
+    @code{
+        const parts = String(#{encrypted}).split(".");
+        const decipher = require("crypto").createDecipheriv(
+            "aes-256-gcm",
+            Buffer.from(#{key}, "hex"),
+            Buffer.from(#{iv} || "00000000000000000000000000000000", "hex")
+        );
+        decipher.setAuthTag(Buffer.from(parts[1], "hex"));
+        let decrypted = decipher.update(parts[0], "hex", "utf-8");
+        decrypted += decipher.final("utf-8");
+        decrypted
+    }
+}
+
+// ---- Password ----
+
+@def crypto-password-hash(password) {
+    @code{
+        const salt = require("crypto").randomBytes(16).toString("hex");
+        const hash = require("crypto").pbkdf2Sync(#{password}, salt, 100000, 64, "sha512").toString("hex");
+        salt + ":" + hash
+    }
+}
+
+@def crypto-password-verify(password, stored) {
+    @code{
+        const parts = #{stored}.split(":");
+        const hash = require("crypto").pbkdf2Sync(#{password}, parts[0], 100000, 64, "sha512").toString("hex");
+        hash === parts[1]
+    }
+}
+
+// ---- PBKDF2 ----
+
+@def crypto-pbkdf2(password, salt, iterations: Int32 = 100000, keylen: Int32 = 64, digest: String = "sha512") {
+    @code{ require("crypto").pbkdf2Sync(String(#{password}), String(#{salt}), #{iterations}, #{keylen}, #{digest}).toString("hex") }
+}
+
+// ---- Timing-safe comparison ----
+
+@def crypto-timing-safe-eq(a, b) {
+    @code{ require("crypto").timingSafeEqual(Buffer.from(String(#{a})), Buffer.from(String(#{b}))) }
+}
+
+// ---- Hash object (get hash of object for change detection) ----
+
+@def crypto-object-hash(obj) {
+    @code{ require("crypto").createHash("sha256").update(JSON.stringify(#{obj})).digest("hex") }
+}

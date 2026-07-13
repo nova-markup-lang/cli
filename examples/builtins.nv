@@ -1,0 +1,295 @@
+@meta {
+    title: "Builtins Test Suite — Edge & Complex Tests"
+    description: "Comprehensive edge cases, stress tests, and complex scenarios for all 35 builtins"
+}
+
+@page {
+    @title "Builtins Test Suite — Edge & Complex"
+
+    // ============================================================
+    // LOGIC — edge cases
+    // ============================================================
+    @section(id: "logic-edge") {
+        @title "Logic — Edge Cases"
+        @p @code{@and(true, true)} = @and(true, true)
+        @p @code{@and(false, false)} = @and(false, false)
+        @p @code{@and(true, true, false)} (3 args) = @and(true, true, false)
+        @p @code{@or(true, true)} = @or(true, true)
+        @p @code{@or(false, false)} = @or(false, false)
+        @p @code{@or(false, false, true)} (3 args) = @or(false, false, true)
+        @p @code{@not(true)} = @not(true)
+        @p @code{@not(false)} = @not(false)
+        @p @code{@toggle(false)} = @toggle(false)
+        @p @code{@toggle(true)} = @toggle(true)
+    }
+
+    // ============================================================
+    // TRUTHINESS — edge cases
+    // ============================================================
+    @section(id: "truthiness-edge") {
+        @title "Truthiness — Edge Cases"
+        @p @code{@truthy("0")} (string zero) = @truthy("0")
+        @p @code{@truthy("false")} (string "false") = @truthy("false")
+        @p @code{@truthy(" ")} (whitespace) = @truthy(" ")
+        @p @code{@truthy(0)} (number zero) = @truthy(0)
+        @p @code{@truthy(1)} (number one) = @truthy(1)
+        @p @code{@truthy(null)} = @truthy(null)
+        @p @code{@truthy("null")} (string null) = @truthy("null")
+        @p @code{@falsy("0")} (string zero) = @falsy("0")
+        @p @code{@falsy("false")} (string "false") = @falsy("false")
+        @p @code{@falsy(0)} (number zero) = @falsy(0)
+        @p @code{@falsy(null)} = @falsy(null)
+        @p @code{@falsy("undefined")} (string undef) = @falsy("undefined")
+        @p @code{@present("0")} = @present("0")
+        @p @code{@present(0)} = @present(0)
+        @p @code{@present(" ")} = @present(" ")
+        @p @code{@present(null)} = @present(null)
+        @p @code{@present(false)} (bool false) = @present(false)
+        @p @code{@blank(" ")} (whitespace only) = @blank(" ")
+        @p @code{@blank("0")} (non-empty string) = @blank("0")
+        @p @code{@blank(null)} = @blank(null)
+        @p @code{@blank(0)} = @blank(0)
+        @p @code{@nil("null")} (string "null") = @nil("null")
+        @p @code{@nil("undefined")} (string "undefined") = @nil("undefined")
+        @p @code{@nil(false)} (bool false) = @nil(false)
+        @p @code{@nil(0)} (number zero) = @nil(0)
+        @p @code{@nil("")} (empty string) = @nil("")
+    }
+
+    // ============================================================
+    // COMPARISONS — edge cases
+    // ============================================================
+    @section(id: "comparisons-edge") {
+        @title "Comparisons — Edge Cases"
+        @p @code{@eq(0, 0)} (zero eq) = @eq(0, 0)
+        @p @code{@eq(-1, -1)} (negative eq) = @eq(-1, -1)
+        @p @code{@eq(0, -0)} (zero vs neg zero) = @eq(0, -0)
+        @p @code{@eq(1.5, 1.5)} (decimal eq) = @eq(1.5, 1.5)
+        @p @code{@eq(1/3, 0.333)} (approx) = @eq(1/3, 0.333)
+        @p @code{@eq("", "")} (empty string eq) = @eq("", "")
+        @p @code{@neq(-1, 1)} (neg vs pos) = @neq(-1, 1)
+        @p @code{@neq(0, -0)} (zero diff) = @neq(0, -0)
+        @p @code{@gt(0, -1)} (zero vs neg) = @gt(0, -1)
+        @p @code{@gt(-1, -5)} (neg vs neg) = @gt(-1, -5)
+        @p @code{@gt(0.5, 0.25)} (decimal) = @gt(0.5, 0.25)
+        @p @code{@lt(-5, -1)} (neg lt) = @lt(-5, -1)
+        @p @code{@lt(0, -1)} (zero lt neg) = @lt(0, -1)
+        @p @code{@lt(-Infinity, 0)} = @lt(-Infinity, 0)
+        @p @code{@gte(0, 0)} (zero gte zero) = @gte(0, 0)
+        @p @code{@gte(-1, -2)} (neg gte) = @gte(-1, -2)
+        @p @code{@gte(0, 1)} (zero gte one) = @gte(0, 1)
+        @p @code{@lte(0, 0)} (zero lte zero) = @lte(0, 0)
+        @p @code{@lte(-2, -1)} (neg lte) = @lte(-2, -1)
+        @p @code{@lte(1, 0)} (one lte zero) = @lte(1, 0)
+        @p @code{@between(-5, -10, 0)} (neg range) = @between(-5, -10, 0)
+        @p @code{@between(0, 0, 0)} (point range) = @between(0, 0, 0)
+        @p @code{@between(10, 10, 10)} (single val) = @between(10, 10, 10)
+        @p @code{@between(Infinity, 0, 100)} (infinity) = @between(Infinity, 0, 100)
+        @p @code{@eq("42", 42)} (string vs number) = @eq("42", 42)
+        @p @code{@eq(null, "")} (null vs empty) = @eq(null, "")
+    }
+
+    // ============================================================
+    // NULL COALESCING — edge cases
+    // ============================================================
+    @section(id: "coalesce-edge") {
+        @title "Null Coalescing — Edge Cases"
+        @p @code{@coalesce("")} (empty string) = @coalesce("")
+        @p @code{@coalesce(0)} (number zero) = @coalesce(0)
+        @p @code{@coalesce(false)} (bool false) = @coalesce(false)
+        @p @code{@coalesce("a", "b", "c", "d")} (4 args) = @coalesce("a", "b", "c", "d")
+        @p @code{@coalesce(null, null, "last")} (null chain) = @coalesce(null, null, "last")
+        @p @code{@default("", "fallback")} (empty string) = @default("", "fallback")
+        @p @code{@default(0, "fallback")} (zero) = @default(0, "fallback")
+        @p @code{@default(false, "fallback")} (false) = @default(false, "fallback")
+        @p @code{@default(null, null)} (null both) = @default(null, null)
+    }
+
+    // ============================================================
+    // ARITHMETIC — edge cases
+    // ============================================================
+    @section(id: "arithmetic-edge") {
+        @title "Arithmetic — Edge Cases"
+        @p @code{@add(-5, 10)} (negative) = @add(-5, 10)
+        @p @code{@add(0, 0)} (zero sum) = @add(0, 0)
+        @p @code{@add(1.5, 2.5)} (decimal) = @add(1.5, 2.5)
+        @p @code{@add(-5, -10)} (both neg) = @add(-5, -10)
+        @p @code{@add(Infinity, 1)} (infinity) = @add(Infinity, 1)
+        @p @code{@add(-Infinity, 1)} (neg infinity) = @add(-Infinity, 1)
+        @p @code{@add(9999999999999, 1)} (large number) = @add(9999999999999, 1)
+        @p @code{@sub(0, 5)} (neg result) = @sub(0, 5)
+        @p @code{@sub(5, 5)} (zero result) = @sub(5, 5)
+        @p @code{@sub(-10, -20)} (negative sub) = @sub(-10, -20)
+        @p @code{@sub(1.1, 0.2)} (decimal precision) = @sub(1.1, 0.2)
+        @p @code{@mul(-3, 4)} (neg * pos) = @mul(-3, 4)
+        @p @code{@mul(-3, -4)} (neg * neg) = @mul(-3, -4)
+        @p @code{@mul(0, 100)} (zero product) = @mul(0, 100)
+        @p @code{@mul(1.5, 2)} (decimal mul) = @mul(1.5, 2)
+        @p @code{@mul(Infinity, 0)} (inf * zero) = @mul(Infinity, 0)
+        @p @code{@div(10, 2)} (exact) = @div(10, 2)
+        @p @code{@div(10, 3)} (fraction) = @div(10, 3)
+        @p @code{@div(-10, 2)} (neg div) = @div(-10, 2)
+        @p @code{@div(0, 10)} (zero dividend) = @div(0, 10)
+        @p @code{@div(10, 0)} (div by zero) = @div(10, 0)
+        @p @code{@div(0, 0)} (zero / zero) = @div(0, 0)
+        @p @code{@inc(-1)} (neg inc) = @inc(-1)
+        @p @code{@inc(0)} (zero inc) = @inc(0)
+        @p @code{@inc(1.5)} (decimal inc) = @inc(1.5)
+        @p @code{@inc(Infinity)} (inf inc) = @inc(Infinity)
+        @p @code{@dec(0)} (zero dec) = @dec(0)
+        @p @code{@dec(-5)} (neg dec) = @dec(-5)
+        @p @code{@dec(1.5)} (decimal dec) = @dec(1.5)
+        @p @code{@dec(-Infinity)} (neg inf dec) = @dec(-Infinity)
+    }
+
+    // ============================================================
+    // STRING HELPERS — edge cases
+    // ============================================================
+    @section(id: "string-edge") {
+        @title "String Helpers — Edge Cases"
+        @p @code{@pluralize(0, "item", "items")} (zero) = @pluralize(0, "item", "items")
+        @p @code{@pluralize(0, "item")} (zero, auto-plural) = @pluralize(0, "item")
+        @p @code{@pluralize(-1, "item", "items")} (negative) = @pluralize(-1, "item", "items")
+        @p @code{@pluralize(1.5, "item", "items")} (decimal) = @pluralize(1.5, "item", "items")
+        @p @code{@pluralize(100, "item", "items")} (hundred) = @pluralize(100, "item", "items")
+        @p @code{@pluralize(1000, "item", "items")} (thousand) = @pluralize(1000, "item", "items")
+        @p @code{@pluralize(1, "child", "children")} (irregular) = @pluralize(1, "child", "children")
+        @p @code{@pluralize(2, "child", "children")} (irregular pl) = @pluralize(2, "child", "children")
+        @p @code{@pluralize(1, "", "")} (empty strings) = @pluralize(1, "", "")
+        @p @code{@pluralize(1, "box", "boxes")} (ox->oxes) = @pluralize(1, "box", "boxes")
+        @p @code{@pluralize(1, "baby", "babies")} (y->ies) = @pluralize(1, "baby", "babies")
+        @p @code{@ordinal(0)} (zero) = @ordinal(0)
+        @p @code{@ordinal(-1)} (negative) = @ordinal(-1)
+        @p @code{@ordinal(100)} (hundred) = @ordinal(100)
+        @p @code{@ordinal(101)} (101) = @ordinal(101)
+        @p @code{@ordinal(111)} (111 — special th) = @ordinal(111)
+        @p @code{@ordinal(112)} (112) = @ordinal(112)
+        @p @code{@ordinal(113)} (113) = @ordinal(113)
+        @p @code{@ordinal(1000)} (thousand) = @ordinal(1000)
+        @p @code{@ordinal(1001)} (1001) = @ordinal(1001)
+        @p @code{@ordinal(1000000)} (million) = @ordinal(1000000)
+        @p @code{@yesno(true, "y", "n")} (short) = @yesno(true, "y", "n")
+        @p @code{@yesno(true, "", "")} (empty labels) = @yesno(true, "", "")
+        @p @code{@yesno(1, "yes", "no")} (numeric truthy) = @yesno(1, "yes", "no")
+        @p @code{@yesno(0, "yes", "no")} (numeric falsy) = @yesno(0, "yes", "no")
+        @p @code{@yesno("", "yes", "no")} (empty string) = @yesno("", "yes", "no")
+        @p @code{@yesno(null, "yes", "no")} (null) = @yesno(null, "yes", "no")
+        @p @code{@len("")} (empty string) = @len("")
+        @p @code{@len(" ")} (space) = @len(" ")
+        @p @code{@len("a")} (single char) = @len("a")
+        @p @code{@len("abc123!@#")} (mixed) = @len("abc123!@#")
+        @p @code{@len("日本語")} (unicode — 3 chars) = @len( "日本語" )
+        @p @code{@len("😀🚀")} (emoji — 2 chars) = @len( "😀🚀" )
+        @p @code{@inspect(42)} (number) = @inspect(42)
+        @p @code{@inspect(null)} (null) = @inspect(null)
+        @p @code{@inspect(true)} (boolean) = @inspect(true)
+        @p @code{@inspect("")} (empty string) = @inspect("")
+        @p @code{@inspect("hello\nworld")} (with newline) = @inspect( "hello\nworld" )
+        @p @code{@inspect("a<b>c")} (with HTML) = @inspect( "a<b>c" )
+    }
+
+    // ============================================================
+    // TYPE — edge cases
+    // ============================================================
+    @section(id: "type-edge") {
+        @title "Type — Edge Cases"
+        @p @code{@typeof(null)} = @typeof(null)
+        @p @code{@typeof(undefined)} = @typeof(undefined)
+        @p @code{@typeof(42)} (number) = @typeof(42)
+        @p @code{@typeof("string")} (string) = @typeof("string")
+        @p @code{@typeof(true)} (boolean) = @typeof(true)
+        @p @code{@typeof(null)} = @typeof(null)
+        @p @code{@typeof("")} (empty string) = @typeof("")
+        @p @code{@typeof(NaN)} (NaN) = @typeof(NaN)
+        @p @code{@typeof(Infinity)} (Infinity) = @typeof(Infinity)
+        @p @code{@instance-of(null, Object)} = @instance-of(null, Object)
+        @p @code{@instance-of("", String)} = @instance-of("", String)
+        @p @code{@instance-of(42, Number)} = @instance-of(42, Number)
+        @p @code{@instance-of(true, Boolean)} = @instance-of(true, Boolean)
+    }
+
+    // ============================================================
+    // ACCESS — edge cases
+    // ============================================================
+    @section(id: "access-edge") {
+        @title "Access — Edge Cases"
+        @p @code{@get(null, "prop", "def")} (null obj) = @get(null, "prop", "def")
+        @p @code{@get(obj, "", "def")} (empty key) = @get(obj, "", "def")
+        @p @code{@get(obj, "name", "def")} (string key) = @get(obj, "name", "def")
+        @p @code{@get(obj, "a.b.c", "def")} (dotted key) = @get(obj, "a.b.c", "def")
+        @p @code{@has("", obj)} (empty key) = @has("", obj)
+        @p @code{@has("toString", obj)} (proto prop) = @has("toString", obj)
+        @p @code{@has("x", null)} (null obj) = @has("x", null)
+    }
+
+    // ============================================================
+    // STRESS — special characters, unicode, large inputs
+    // ============================================================
+    @section(id: "stress") {
+        @title "Stress — Special Characters & Large Inputs"
+        @p @code{@add(0.0001, 0.0002)} (tiny decimals) = @add(0.0001, 0.0002)
+        @p @code{@coalesce(null, null, null, null, "end")} (long null chain) = @coalesce(null, null, null, null, "end")
+        @p @code{@add(@mul(2, 3), @div(10, 2))} (nested) = @add(@mul(2, 3), @div(10, 2))
+        @p @code{@and(@gt(10, 5), @lt(20, 30))} (nested comp) = @and(@gt(10, 5), @lt(20, 30))
+        @p @code{@or(@eq("a", "a"), @eq("b", "c"))} (nested eq) = @or(@eq("a", "a"), @eq("b", "c"))
+        @p @code{@default(@get(obj, "missing", null), "deep-fallback")} (nested default) = @default(@get(obj, "missing", null), "deep-fallback")
+    }
+
+    // ============================================================
+    // COMPLEX — builtins with @if, variables, macro
+    // ============================================================
+    @section(id: "complex") {
+        @title "Complex - Builtins in Context"
+
+        @p [nested arithmetic] @code{@add(@mul(2, 3), @div(10, 2))} outputs @add(@mul(2, 3), @div(10, 2))
+
+        @p [chained logic] @code{@and(@gt(10, 5), @lt(20, 30))} outputs @and(@gt(10, 5), @lt(20, 30))
+
+        @p [nested eq] @code{@or(@eq("a", "a"), @eq("b", "c"))} outputs @or(@eq("a", "a"), @eq("b", "c"))
+
+        @p [null-safe] @code{@default(@get(user, "name", null), "Guest")} outputs @default(@get(user, "name", null), "Guest")
+
+        @p [pluralize] @code{@pluralize(@add(count, 1), "item", "items")} outputs @pluralize(@add(count, 1), "item", "items")
+    }
+
+    // ============================================================
+    // ALL COMBINATORIAL — every builtin at least once
+    // ============================================================
+    @section(id: "coverage") {
+        @title "Coverage — Every Builtin"
+
+        @p @code{@and(true, true)} = @and(true, true)
+        @p @code{@or(false, true)} = @or(false, true)
+        @p @code{@not(true)} = @not(true)
+        @p @code{@toggle(true)} = @toggle(true)
+        @p @code{@truthy("x")} = @truthy("x")
+        @p @code{@falsy("")} = @falsy("")
+        @p @code{@present("x")} = @present("x")
+        @p @code{@blank("")} = @blank("")
+        @p @code{@nil(null)} = @nil(null)
+        @p @code{@eq(1, 1)} = @eq(1, 1)
+        @p @code{@neq(1, 2)} = @neq(1, 2)
+        @p @code{@gt(2, 1)} = @gt(2, 1)
+        @p @code{@lt(1, 2)} = @lt(1, 2)
+        @p @code{@gte(2, 2)} = @gte(2, 2)
+        @p @code{@lte(2, 2)} = @lte(2, 2)
+        @p @code{@between(5, 1, 10)} = @between(5, 1, 10)
+        @p @code{@coalesce(null, "x")} = @coalesce(null, "x")
+        @p @code{@default(null, "x")} = @default(null, "x")
+        @p @code{@inc(1)} = @inc(1)
+        @p @code{@dec(1)} = @dec(1)
+        @p @code{@add(1, 2)} = @add(1, 2)
+        @p @code{@sub(5, 3)} = @sub(5, 3)
+        @p @code{@mul(4, 5)} = @mul(4, 5)
+        @p @code{@div(10, 2)} = @div(10, 2)
+        @p @code{@get(obj, "key", "def")} = @get(obj, "key", "def")
+        @p @code{@has("key", obj)} = @has("key", obj)
+        @p @code{@len("test")} = @len("test")
+        @p @code{@typeof("test")} = @typeof("test")
+        @p @code{@instance-of("", String)} = @instance-of("", String)
+        @p @code{@inspect("test")} = @inspect("test")
+        @p @code{@pluralize(1, "cat", "cats")} = @pluralize(1, "cat", "cats")
+        @p @code{@ordinal(1)} = @ordinal(1)
+        @p @code{@yesno(true, "Y", "N")} = @yesno(true, "Y", "N")
+    }
+}

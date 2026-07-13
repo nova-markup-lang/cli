@@ -1,0 +1,57 @@
+@def img(src: String = "", alt: String = "", width: String = "auto", height: String = "auto", rounded: String = "0", shadow: Bool = false, responsive: Bool = true) {
+    @if(responsive) {
+        <img src="#{src}" alt="#{alt}" style="max-width: 100%; height: #{height}; width: #{width}; border-radius: #{rounded}; box-shadow: #{if(shadow, "0 2px 8px rgba(0,0,0,0.1)", "none")};">
+    }
+    @else {
+        <img src="#{src}" alt="#{alt}" style="width: #{width}; height: #{height}; border-radius: #{rounded}; box-shadow: #{if(shadow, "0 2px 8px rgba(0,0,0,0.1)", "none")};">
+    }
+}
+
+@def video(src: String = "", width: String = "100%", height: String = "auto", controls: Bool = true, autoplay: Bool = false, loop: Bool = false, muted: Bool = false, poster: String = "", rounded: String = "0") {
+    @if(controls) {
+        <video src="#{src}" controls autoplay="#{autoplay}" loop="#{loop}" muted="#{muted}" poster="#{poster}" style="max-width: 100%; width: #{width}; height: #{height}; border-radius: #{rounded};">
+            Your browser does not support the video tag.
+        </video>
+    }
+    @else {
+        <video src="#{src}" autoplay="#{autoplay}" loop="#{loop}" muted="#{muted}" poster="#{poster}" style="max-width: 100%; width: #{width}; height: #{height}; border-radius: #{rounded};">
+            Your browser does not support the video tag.
+        </video>
+    }
+}
+
+@def avatar(src: String = "", name: String = "", size: String = "40px", rounded: String = "50%", border: String = "2px solid #fff") {
+    @if(src) {
+        <img src="#{src}" alt="#{name}" style="width: #{size}; height: #{size}; border-radius: #{rounded}; border: #{border}; object-fit: cover; vertical-align: middle;">
+    }
+    @else {
+        <div style="display: inline-flex; align-items: center; justify-content: center; width: #{size}; height: #{size}; border-radius: #{rounded}; background: #0366d6; color: #fff; font-size: calc(#{size} * 0.4); font-weight: bold; border: #{border}; vertical-align: middle;">
+            #{name}
+        </div>
+    }
+}
+
+@def avatar-group(@body, overlap: String = "16px") {
+    @div(style: "display: flex;") {
+        @body
+    }
+}
+
+@def figure(@body, caption: String = "", align: String = "center") {
+    <figure style="margin: 1em 0; text-align: #{align};">
+        @body
+        @if(caption) {
+            <figcaption style="margin-top: 8px; font-size: 0.85em; color: #666; font-style: italic;">#{caption}</figcaption>
+        }
+    </figure>
+}
+
+@def icon-svg(name: String = "", size: String = "24px", color: String = "currentColor", viewbox: String = "0 0 24 24", @body) {
+    <svg width="#{size}" height="#{size}" viewBox="#{viewbox}" fill="none" stroke="#{color}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align: middle; display: inline-block;">
+        @body
+    </svg>
+}
+
+@def icon-emoji(emoji: String = "", size: String = "1.2em", label: String = "") {
+    <span role="img" aria-label="#{label}" style="font-size: #{size}; line-height: 1; vertical-align: middle;">#{emoji}</span>
+}

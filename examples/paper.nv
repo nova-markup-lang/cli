@@ -1,0 +1,309 @@
+@meta {
+    title: "Nova：下一代可编程标记语言"
+    author: "Nova 语言设计团队"
+    date: 2026-06-20
+    keywords: "标记语言, 可编程, 类型系统, 宏"
+    abstract: "本文介绍 Nova——一种融合文档编写与数据定义的嵌套有序通用架构。Nova 通过统一函数式块模型，将文档排版、类型定义、接口描述和宏模板无缝整合在单一语法之下。"
+}
+
+@page {
+    @title "Nova：下一代可编程标记语言"
+    @label(sec:main)
+
+    @abstract {
+        @p 本文介绍 Nova——一种融合文档编写与数据定义的嵌套有序通用架构。
+          Nova 通过统一函数式块模型，将文档排版、类型定义、接口描述和宏模板
+          无缝整合在单一语法之下。与 LaTeX、Markdown 或 YAML 等传统方案相比，
+          Nova 在保持简洁性的同时提供了更强的表达能力和可扩展性。
+    }
+
+    // ============================================================
+    // 1. 引言
+    // ============================================================
+    @chapter(id: "intro") @label(sec:intro) {
+        @title "引言"
+
+        @p 随着软件开发与文档编写的边界日益模糊，对一种既能编写优美文档、
+          又能定义数据结构、还能描述服务接口的统一标记语言的需求愈发强烈。
+          现有方案各有不足：Markdown 过于简单，缺乏类型系统和扩展机制；
+          LaTeX 功能强大但语法晦涩，学习曲线陡峭；YAML 适合数据但排版能力弱；
+          HTML/XML 标签冗长，可读性差。
+
+        @p Nova 的设计目标 @cite(nova2026) 正是为了解决这些问题。我们提出
+          了"一切皆块"（Everything is a Block）的核心设计理念：文档元素、
+          元数据、样式定义、数据类型、宏模板——所有概念都映射到统一的函数式
+          块语法上。
+
+        @p 本文第 @ref(sec:design) 节介绍 Nova 的设计理念，
+          第 @ref(sec:syntax) 节详述语法规范，
+          第 @ref(sec:examples) 节给出完整的应用示例，
+          第 @ref(sec:evaluation) 节进行对比评估。
+    }
+
+    // ============================================================
+    // 2. 设计理念
+    // ============================================================
+    @chapter(id: "design") @label(sec:design) {
+        @title "设计理念"
+
+        @section(id: "design-unified") {
+            @title "统一节点模型"
+            @p Nova 的核心创新在于统一节点模型（Unified Node Model）。
+              在 Nova 中，每个构造都是一个"块"（Block），具有以下特征：
+            @ul {
+                - 一个类型标签（如 @code{@p}、@code{@table}）
+                - 一组键值属性
+                - 可选的正文内容
+                - 可选的子块列表
+            }
+            @p 这个模型统一了：
+            @table(caption: "统一节点模型的映射") {
+                @header { 概念, Nova 表示, 传统等价 }
+                @row { 段落, @code{@p "内容"}, HTML @code{<p>} }
+                @row { 标题, @code{@title "标题"}, @code{<h1>} }
+                @row { 链接, @code{@a(href: url){"文本"}}, @code{<a>} }
+                @row { 列表, @code{@ul { - 项 }}, @code{<ul>/<li>} }
+                @row { 表格, @code{@table { ... }}, @code{<table>} }
+                @row { 数据, @code{@schema(名) { ... }}, protobuf message }
+                @row { 接口, @code{@service(名) { ... }}, OpenAPI }
+                @row { 模板, @code{@def 名(参数) { ... }}, LaTeX macro }
+            }
+        }
+
+        @section(id: "design-indentation") {
+            @title "缩进定界"
+            @p 与 YAML 和 Python 类似，Nova 使用缩进来界定块的范围，省略了
+              HTML/XML 中冗余的闭合标签。这不仅提高了可读性，还减少了语法错误。
+            @p 例如，以下 HTML：
+            @pre {@code{
+<div>
+  <p>第一段</p>
+  <p>第二段</p>
+</div>
+            }}
+            @p 在 Nova 中简化为：
+            @pre {
+                @div {
+                    @p 第一段
+                    @p 第二段
+                }
+            }
+        }
+
+        @section(id: "design-functional") {
+            @title "函数式标记"
+            @p Nova 的块语法借鉴了函数式编程的思想：每个块都像是一个函数调用，
+              接受参数（属性）并处理内容（子块）。这种统一性使得宏系统能够自然地
+              融入语言——宏定义 @code{@def} 和宏调用语法完全一致。
+        }
+    }
+
+    // ============================================================
+    // 3. 语法规范
+    // ============================================================
+    @chapter(id: "syntax") @label(sec:syntax) {
+        @title "语法规范"
+
+        @section(id: "syntax-basics") {
+            @title "基础语法"
+            @p Nova 的词法元素包括：
+            @table(caption: "词法元素") {
+                @header { 类型, 示例, 说明 }
+                @row { 字符串, @code{"文本"}, 双引号/单引号 }
+                @row { 数字, @code{42}, 整数和浮点数 }
+                @row { 数字, @code{0xFF}, 十六进制 }
+                @row { 布尔, @code{true false null}, 布尔和空值 }
+                @row { 标识符, @code{myVar}, 字母数字下划线 }
+                @row { 注释, @code{//} @code{/* */}, 单行和多行 }
+                @row { 数学, @code{$...$}, TeX 语法嵌入 }
+            }
+        }
+
+        @section(id: "syntax-math") {
+            @title "数学排版"
+            @p Nova 支持行内和展示数学公式，使用 TeX 语法：
+            @p 行内公式：$E = mc^2$
+            @p 展示公式：
+            $$ \int_{-\infty}^{\infty} e^{-x^2} \, dx = \sqrt{\pi} $$
+            @p 公式在 HTML 输出中通过 MathJax 渲染。
+        }
+
+        @section(id: "syntax-types") {
+            @title "类型定义"
+            @p Nova 的类型系统支持基本类型和泛型：
+            @schema(Article) {
+                id: String @1
+                title: String @2
+                authors: List<String> @3
+                content: String @4
+                published: Bool @5 = false
+                tags: List<String> @6
+                metadata: Map<String, String> @7
+            }
+            @p 这些类型定义可直接生成多种语言的代码。
+        }
+
+        @section(id: "syntax-macros") {
+            @title "宏系统"
+            @def info_box(msg) {
+                @div(style: "border-left: 4px solid #2196f3; background: #e8f4fd; padding: 12px; margin: 8px 0;") {
+                    @strong "信息提示："
+                    #{msg}
+                }
+            }
+
+            @def warning_box(msg) {
+                @div(style: "border-left: 4px solid #ff9800; background: #fff3e0; padding: 12px; margin: 8px 0;") {
+                    @strong "注意："
+                    #{msg}
+                }
+            }
+
+            @p 宏调用示例：
+            @info_box("Nova 的宏系统支持位置参数、关键字参数和块参数。")
+            @warning_box("宏参数目前由解释器处理，在纯渲染模式下不会展开。")
+
+            @p 宏支持默认值：
+            @def progress_bar(pct: Float64 = 0) {
+                @div(style: "border: 1px solid #ccc; border-radius: 4px; height: 20px; width: 100%; background: #f0f0f0;") {
+                    @div(style: "width: #{pct}%; height: 100%; background: #4caf50; border-radius: 4px;")
+                }
+            }
+
+            @progress_bar(pct: 75)
+        }
+
+        @section(id: "syntax-control") {
+            @title "流程控制"
+            @p Nova 支持文档级别的条件判断和循环：
+            @def render_status(ok: Bool) {
+                @if(ok) {
+                    @span(style: "color: #4caf50;") { ✅ 正常 }
+                }
+                @else {
+                    @span(style: "color: #f44336;") { ❌ 异常 }
+                }
+            }
+
+            @p 系统状态：@render_status(ok: true)
+            @p 备份状态：@render_status(ok: false)
+        }
+    }
+
+    // ============================================================
+    // 4. 应用示例
+    // ============================================================
+    @chapter(id: "examples") @label(sec:examples) {
+        @title "应用示例"
+
+        @section(id: "examples-doc") {
+            @title "文档编写"
+            @p Nova 尤其适合编写技术文档和白皮书。本文本身就是用 Nova 编写的。
+            @p 以下是 API 文档片段：
+            @table(caption: "API 端点") {
+                @header { 方法, 路径, 描述 }
+                @row { GET, /api/users, 获取用户列表 }
+                @row { POST, /api/users, 创建用户 }
+                @row { GET, /api/users/:id, 获取用户详情 }
+                @row { PUT, /api/users/:id, 更新用户 }
+                @row { DELETE, /api/users/:id, 删除用户 }
+            }
+        }
+
+        @section(id: "examples-codegen") {
+            @title "代码生成"
+            @p 以下 schema 定义可自动生成代码：
+            @schema(Config) {
+                app_name: String @1 = "NovaApp"
+                version: String @2 = "1.0.0"
+                port: Int32 @3 = 8080
+                database_url: String @4
+                redis_url: String? @5
+                log_level: String @6 = "info"
+            }
+        }
+    }
+
+    // ============================================================
+    // 5. 对比评估
+    // ============================================================
+    @chapter(id: "evaluation") @label(sec:evaluation) {
+        @title "对比评估"
+
+        @p 我们将 Nova 与主流方案进行对比：
+        @table(caption: "Nova 与现有方案对比") {
+            @header { 维度, Markdown, LaTeX, YAML, HTML, Nova }
+            @row { 学习曲线, 低, 高, 低, 中, 低 }
+            @row { 数学排版, ❌, ✅, ❌, ❌, ✅ }
+            @row { 类型定义, ❌, ❌, ❌, ❌, ✅ }
+            @row { 宏/模板, ❌, ✅, ❌, 弱, ✅ }
+            @row { 数据表示, ❌, ❌, ✅, ❌, ✅ }
+            @row { 代码生成, ❌, ❌, 部分, ❌, ✅ }
+            @row { 可读性, ✅, ❌, ✅, ❌, ✅ }
+            @row { 扩展性, 低, 中, 低, 中, 高 }
+        }
+
+        @p 评估结果表明，Nova 在功能完整性和易用性之间取得了良好的平衡。
+    }
+
+    // ============================================================
+    // 结语
+    // ============================================================
+    @chapter(id: "conclusion") @label(sec:conclusion) {
+        @title "结语"
+
+        @p Nova 作为一种全新的可编程标记语言，通过统一函数式块模型实现了
+          文档编写、数据定义、接口描述和宏模板的无缝集成。它的设计兼顾了
+          Markdown 的简洁、LaTeX 的强大、YAML 的清晰和 HTML 的通用性。
+
+        @p 未来工作包括：完善模块系统 @cite(nova2026)、增加代码生成后端、
+          开发 VS Code 插件、支持 PDF 直接导出，以及建立包管理生态。
+
+        @p 我们欢迎社区贡献和建议，共同推动 Nova 语言的发展。
+    }
+
+    // ============================================================
+    // 参考文献
+    // ============================================================
+    @chapter(id: "bibliography-chapter") {
+        @title "参考文献"
+
+        @bibliography {
+            @entry(key: nova2026, type: manual,
+                    author: "Nova Team",
+                    title: "Nova Language Specification v1.0",
+                    year: 2026,
+                    url: "https://nova-lang.org")
+
+            @entry(key: lamport94, type: book,
+                    author: "Leslie Lamport",
+                    title: "LATEX: A Document Preparation System",
+                    year: 1994,
+                    publisher: "Addison-Wesley")
+
+            @entry(key: knuth1984, type: book,
+                    author: "Donald E. Knuth",
+                    title: "The TeXbook",
+                    year: 1984,
+                    publisher: "Addison-Wesley")
+
+            @entry(key: markdown04, type: article,
+                    author: "John Gruber",
+                    title: "Markdown: Syntax",
+                    year: 2004,
+                    url: "https://daringfireball.net/projects/markdown/syntax")
+
+            @entry(key: yaml01, type: article,
+                    author: "Clark Evans",
+                    title: "YAML Ain't Markup Language",
+                    year: 2001,
+                    url: "https://yaml.org")
+
+            @entry(key: protobuf08, type: article,
+                    author: "Google",
+                    title: "Protocol Buffers",
+                    year: 2008,
+                    url: "https://protobuf.dev")
+        }
+    }
+}

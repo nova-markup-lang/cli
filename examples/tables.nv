@@ -1,0 +1,62 @@
+@meta {
+    title: "Nova 表格系统测试"
+    date: 2026-06-20
+}
+
+@page {
+    @title "表格系统测试"
+
+    @section(id: "array-tables") {
+        @title "内联二维数组（CSV 风格）"
+        @p 最简单的表格使用二维数组语法：
+        @table {
+            [["姓名", "年龄", "城市"],
+             ["张三", 30, "北京"],
+             ["李四", 25, "上海"],
+             ["王五", 35, "广州"]]
+        }
+    }
+
+    @section(id: "header-row-tables") {
+        @title "带表头的块表"
+        @p 使用 @code{@header} 和 @code{@row} 定义表格：
+        @table(caption: "员工信息表") {
+            @header { 工号, 姓名, 部门, 职位 }
+            @row { 1001, 张三, 技术部, 高级工程师 }
+            @row { 1002, 李四, 产品部, 产品经理 }
+            @row { 1003, 王五, 设计部, UI 设计师 }
+            @row { 1004, 赵六, 市场部, 市场总监 }
+        }
+    }
+
+    @section(id: "mixed-tables") {
+        @title "混合数据类型表格"
+        @table(caption: "产品销售数据") {
+            @header { 产品, 单价, 销量, 总收入, 状态 }
+            @row { "Widget Pro", 299.00, 1500, 448500, active }
+            @row { "Gadget X", 149.00, 3200, 476800, active }
+            @row { "Tool Max", 499.00, 800, 399200, discontinued }
+            @row { "Device Mini", 99.00, 5000, 495000, active }
+        }
+    }
+
+    @section(id: "comparison") {
+        @title "对比表格"
+        @table(caption: "主流标记语言对比") {
+            @header { 特性, HTML, YAML, TeX, Nova }
+            @row { 标签结构, ✅, ❌, ✅, ✅ 函数式 }
+            @row { 缩进定界, ❌, ✅, 部分, ✅ }
+            @row { 数学排版, ❌, ❌, ✅, ✅ }
+            @row { 类型系统, ❌, ❌, ❌, ✅ }
+            @row { 宏/模板, 弱, ❌, ✅, ✅ }
+            @row { 数据交换, ❌, ✅, ❌, ✅ }
+        }
+    }
+
+    @section(id: "single-row") {
+        @title "单行表格"
+        @table {
+            [["仅有一行数据", "测试", 2026]]
+        }
+    }
+}

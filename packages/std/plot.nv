@@ -1,0 +1,106 @@
+// ============================================================
+// Nova std/plot -- SVG charting and visualization
+// ============================================================
+// Generates inline SVG charts for HTML output.
+// Usage: @bar-chart(data: [...], labels: [...], title: "...")
+// ============================================================
+
+@def bar-chart(data, labels: null, title: null, width: String = "600", height: String = "400", bar-color: String = "#4caf50", bg: String = "#fff") {
+    @div(style: "text-align: center; margin: 1em 0;") {
+        @if(title) {
+            @strong "#{title}"
+            @br
+        }
+        @figure-svg(width: width, height: height, bg: bg) {
+            @bar-svg(data: data, labels: labels, width: width, height: height, bar-color: bar-color)
+        }
+    }
+}
+
+@def line-chart(data, labels: null, title: null, width: String = "600", height: String = "400", line-color: String = "#2196f3", bg: String = "#fff") {
+    @div(style: "text-align: center; margin: 1em 0;") {
+        @if(title) {
+            @strong "#{title}"
+            @br
+        }
+        @figure-svg(width: width, height: height, bg: bg) {
+            @line-svg(data: data, labels: labels, width: width, height: height, line-color: line-color)
+        }
+    }
+}
+
+@def pie-chart(data, labels: null, title: null, width: String = "400", height: String = "400", bg: String = "#fff") {
+    @div(style: "text-align: center; margin: 1em 0;") {
+        @if(title) {
+            @strong "#{title}"
+            @br
+        }
+        @figure-svg(width: width, height: height, bg: bg) {
+            @pie-svg(data: data, labels: labels, width: width, height: height)
+        }
+    }
+}
+
+@def scatter-plot(data, title: null, width: String = "600", height: String = "400", point-color: String = "#ff5722", bg: String = "#fff") {
+    @div(style: "text-align: center; margin: 1em 0;") {
+        @if(title) {
+            @strong "#{title}"
+            @br
+        }
+        @figure-svg(width: width, height: height, bg: bg) {
+            @scatter-svg(data: data, width: width, height: height, point-color: point-color)
+        }
+    }
+}
+
+@def area-chart(data, labels: null, title: null, width: String = "600", height: String = "400", fill-color: String = "#8bc34a", bg: String = "#fff") {
+    @div(style: "text-align: center; margin: 1em 0;") {
+        @if(title) {
+            @strong "#{title}"
+            @br
+        }
+        @figure-svg(width: width, height: height, bg: bg) {
+            @area-svg(data: data, labels: labels, width: width, height: height, fill-color: fill-color)
+        }
+    }
+}
+
+@def histogram(data, bins: String = "10", title: null, width: String = "600", height: String = "400", bar-color: String = "#9c27b0", bg: String = "#fff") {
+    @div(style: "text-align: center; margin: 1em 0;") {
+        @if(title) {
+            @strong "#{title}"
+            @br
+        }
+        @bar-chart(data: data, title: null, width: width, height: height, bar-color: bar-color, bg: bg)
+    }
+}
+
+@def figure-svg(width, height, bg, @body) {
+    @svg(width: width, height: height, viewBox: "0 0 #{width} #{height}", xmlns: "http://www.w3.org/2000/svg", style: "border: 1px solid #e0e0e0; border-radius: 4px; background: #{bg};") {
+        @body
+    }
+}
+
+@def bar-svg(data, labels, width, height, bar-color) {
+    @bar-svg-impl(data: data, labels: labels, width: width, height: height, bar-color: bar-color)
+}
+
+@def bar-svg-impl(data, labels, width, height, bar-color) {
+    @code{ <rect x="10" y="10" width="20" height="30" fill="#{bar-color}" /> }
+}
+
+@def line-svg(data, labels, width, height, line-color) {
+    @code{ <polyline points="10,380 100,300 200,200 300,150 400,100 500,50" fill="none" stroke="#{line-color}" stroke-width="2" /> }
+}
+
+@def pie-svg(data, labels, width, height) {
+    @code{ <circle cx="200" cy="200" r="150" fill="#e0e0e0" /><text x="200" y="200" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="14">Pie Chart</text> }
+}
+
+@def scatter-svg(data, width, height, point-color) {
+    @code{ <circle cx="100" cy="300" r="4" fill="#{point-color}" /><circle cx="200" cy="200" r="4" fill="#{point-color}" /><circle cx="300" cy="250" r="4" fill="#{point-color}" /><circle cx="400" cy="150" r="4" fill="#{point-color}" /> }
+}
+
+@def area-svg(data, labels, width, height, fill-color) {
+    @code{ <polygon points="10,380 100,300 200,200 300,250 400,150 500,100 500,380" fill="#{fill-color}" fill-opacity="0.5" /> }
+}

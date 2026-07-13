@@ -1,0 +1,97 @@
+@def alert(@body, level: String = "info", dismissible: Bool = false, icon: Any = null, rounded: String = "8px") {
+    @if(dismissible) {
+        <div style="padding: 12px 16px; background: #{if(level == "info", "#e8f4fd", if(level == "success", "#e6ffed", if(level == "warning", "#fff8e1", if(level == "error", "#ffeef0", "#e8f4fd"))))}; border-left: 4px solid #{if(level == "info", "#0366d6", if(level == "success", "#28a745", if(level == "warning", "#f5a623", if(level == "error", "#d73a49", "#0366d6"))))}; color: #{if(level == "info", "#0250a0", if(level == "success", "#1a7d36", if(level == "warning", "#8a6d00", if(level == "error", "#a02a36", "#0250a0"))))}; border-radius: #{rounded}; margin: 0.5em 0; display: flex; align-items: flex-start; gap: 8px;">
+            @if(icon) { @span(style: "flex-shrink: 0;") { #{icon} } }
+            @div(style: "flex: 1;") { @body }
+            @span(style: "cursor: pointer; flex-shrink: 0; font-weight: bold; opacity: 0.6;") { ✕ }
+        </div>
+    }
+    @else {
+        <div style="padding: 12px 16px; background: #{if(level == "info", "#e8f4fd", if(level == "success", "#e6ffed", if(level == "warning", "#fff8e1", if(level == "error", "#ffeef0", "#e8f4fd"))))}; border-left: 4px solid #{if(level == "info", "#0366d6", if(level == "success", "#28a745", if(level == "warning", "#f5a623", if(level == "error", "#d73a49", "#0366d6"))))}; color: #{if(level == "info", "#0250a0", if(level == "success", "#1a7d36", if(level == "warning", "#8a6d00", if(level == "error", "#a02a36", "#0250a0"))))}; border-radius: #{rounded}; margin: 0.5em 0; display: flex; align-items: flex-start; gap: 8px;">
+            @if(icon) { @span(style: "flex-shrink: 0;") { #{icon} } }
+            @div(style: "flex: 1;") { @body }
+        </div>
+    }
+}
+
+@def badge(text, variant: String = "primary", size: String = "0.8em", rounded: String = "12px") {
+    @span(style: "display: inline-block; padding: 2px 8px; font-size: #{size}; color: #fff; background: #{if(variant == "primary", "#0366d6", if(variant == "secondary", "#666", if(variant == "success", "#28a745", if(variant == "danger", "#d73a49", if(variant == "warning", "#f5a623", if(variant == "info", "#5bc0de", variant)))))}; border-radius: #{rounded}; font-weight: 500; line-height: 1.4;") {
+        #{text}
+    }
+}
+
+@def pill(text, variant: String = "primary") {
+    @badge(text: "#{text}", variant: "#{variant}", rounded: "999px")
+}
+
+@def dot(color: String = "#0366d6", size: String = "8px") {
+    @span(style: "display: inline-block; width: #{size}; height: #{size}; background: #{color}; border-radius: 50%; vertical-align: middle;")
+}
+
+@def toast(@body, level: String = "info", position: String = "top-right", duration: Any = null) {
+    <div style="position: fixed; #{if(position == "top-left", "top: 20px; left: 20px;", if(position == "bottom-right", "bottom: 20px; right: 20px;", if(position == "bottom-left", "bottom: 20px; left: 20px;", if(position == "top-center", "top: 20px; left: 50%; transform: translateX(-50%);", "top: 20px; right: 20px;"))))}; z-index: 9999; padding: 12px 20px; background: #{if(level == "info", "#333", if(level == "success", "#28a745", if(level == "error", "#d73a49", if(level == "warning", "#f5a623", "#333"))))}; color: #fff; border-radius: 8px; box-shadow: 0 4px 12px rgba(0,0,0,0.15); font-size: 0.9em; min-width: 200px; max-width: 400px;">
+        @body
+    </div>
+}
+
+@def spinner(size: String = "24px", color: String = "#0366d6", thickness: String = "3px") {
+    <div style="display: inline-block; width: #{size}; height: #{size}; border: #{thickness} solid #e0e0e0; border-top-color: #{color}; border-radius: 50%; animation: spin 0.8s linear infinite;">
+    </div>
+}
+
+@def progress(value: String = "0", max: String = "100", height: String = "8px", color: String = "#0366d6", bg: String = "#e0e0e0", rounded: String = "4px", show-label: Bool = false) {
+    <div style="width: 100%; background: #{bg}; border-radius: #{rounded}; height: #{height}; overflow: hidden;">
+        <div style="width: calc(#{value} / #{max} * 100%); height: 100%; background: #{color}; border-radius: #{rounded}; transition: width 0.3s;">
+            @if(show-label) {
+                @span(style: "display: block; text-align: center; font-size: #{height}; line-height: #{height}; color: #fff;") { #{value}% }
+            }
+        </div>
+    </div>
+}
+
+@def skeleton(width: String = "100%", height: String = "16px", rounded: String = "4px", mb: String = "8px") {
+    <style>@keyframes nova-shimmer { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }</style>
+    <div style="width: #{width}; height: #{height}; background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%); background-size: 200% 100%; border-radius: #{rounded}; margin-bottom: #{mb}; animation: nova-shimmer 1.5s ease-in-out infinite;">
+    </div>
+}
+
+@def skeleton-card(lines: String = "3", width: String = "100%") {
+    @div(style: "padding: 16px; border: 1px solid #e0e0e0; border-radius: 8px; width: #{width};") {
+        @skeleton(height: "20px", mb: "16px")
+        @for(i in lines) {
+            @if(i == lines) {
+                @skeleton(width: "60%", height: "14px", mb: "0")
+            }
+            @else {
+                @skeleton(height: "14px")
+            }
+        }
+    }
+}
+
+@def tooltip(@body, text: String = "", position: String = "top", bg: String = "#333", color: String = "#fff") {
+    <div style="position: relative; display: inline-block; cursor: help;">
+        @body
+        <div style="position: absolute; #{if(position == "bottom", "top: 100%; left: 50%; transform: translateX(-50%); margin-top: 6px;", if(position == "left", "right: 100%; top: 50%; transform: translateY(-50%); margin-right: 6px;", if(position == "right", "left: 100%; top: 50%; transform: translateY(-50%); margin-left: 6px;", "bottom: 100%; left: 50%; transform: translateX(-50%); margin-bottom: 6px;")))}; padding: 4px 8px; background: #{bg}; color: #{color}; font-size: 0.8em; border-radius: 4px; white-space: nowrap; z-index: 1000;">
+            #{text}
+        </div>
+    </div>
+}
+
+@def popover(@body, title: String = "", @content, position: String = "bottom", width: String = "260px") {
+    <div style="position: relative; display: inline-block;">
+        @body
+        <div style="position: absolute; #{if(position == "top", "bottom: 100%; left: 50%; transform: translateX(-50%); margin-bottom: 8px;", if(position == "left", "right: 100%; top: 50%; transform: translateY(-50%); margin-right: 8px;", if(position == "right", "left: 100%; top: 50%; transform: translateY(-50%); margin-left: 8px;", "top: 100%; left: 50%; transform: translateX(-50%); margin-top: 8px;")))}; width: #{width}; background: #fff; border: 1px solid #e0e0e0; border-radius: 8px; box-shadow: 0 4px 16px rgba(0,0,0,0.12); z-index: 1000; padding: 12px;">
+            @if(title) { @strong(style: "display: block; margin-bottom: 8px;") { #{title} } }
+            @content
+        </div>
+    </div>
+}
+
+@def progress-ring(value: String = "0", max: String = "100", size: String = "60px", stroke: String = "4px", color: String = "#0366d6", bg: String = "#e0e0e0") {
+    @code{ const s = parseFloat("#{size}"); const st = parseFloat("#{stroke}"); const cx = s / 2; const r = (s - st) / 2; }
+    <svg width="#{size}" height="#{size}" viewBox="0 0 @code{ s } @code{ s }">
+        <circle cx="@code{ cx }" cy="@code{ cx }" r="@code{ r }" fill="none" stroke="#{bg}" stroke-width="#{stroke}"/>
+        <circle cx="@code{ cx }" cy="@code{ cx }" r="@code{ r }" fill="none" stroke="#{color}" stroke-width="#{stroke}" stroke-linecap="round" transform="rotate(-90, @code{ cx }, @code{ cx })"/>
+    </svg>
+}

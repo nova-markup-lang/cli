@@ -1,0 +1,133 @@
+@meta {
+    title: "Nova 边界情况与压力测试"
+    date: 2026-06-20
+}
+
+@page {
+    @title "边界情况测试"
+
+    @section(id: "edge-empty") {
+        @title "空值测试"
+        @p 空字符串：""
+        @p 空属性：@block()
+        @p 空列表：
+        @ul {}
+        @p 空表格：
+        @table {}
+        @p 空 div：
+        @div {}
+        @p 空段落（无内容）：
+        @p
+        @p 空段落之后的内容。
+    }
+
+    @section(id: "edge-special") {
+        @title "特殊字符"
+        @p HTML 特殊字符：<tag> & "quotes" 'apostrophes'
+        @p Unicode 中文：你好，世界！日本語：こんにちは
+        @p Unicode 特殊：★☆♦♣♠♥ ♪♫♬
+        @p 数学符号：∑∫∂√∞≈≠≤≥±
+        @p 表情符号：😀🎉🚀💡⭐
+        @p 混合内容：价格是 $99.99，折扣 20%（注意 @code{$} 符号）
+    }
+
+    @section(id: "edge-attrs") {
+        @title "属性边界"
+        @p 大量属性：
+        @block(
+            a: 1,
+            b: 2,
+            c: 3,
+            d: 4,
+            e: 5,
+            f: 6,
+            g: 7,
+            h: 8,
+            i: 9,
+            j: 10
+        ) {
+            @p 这是一个带有 10 个属性的块。
+        }
+
+        @p 布尔属性组合：
+        @block(flag, debug, verbose, quiet) {
+            @p 四个布尔属性。
+        }
+    }
+
+    @section(id: "edge-nesting") {
+        @title "深层嵌套"
+        @div {
+            @div {
+                @div {
+                    @div {
+                        @div {
+                            @div {
+                                @div {
+                                    @div {
+                                        @div {
+                                            @p 10 层嵌套深度！
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    @section(id: "edge-long-text") {
+        @title "长文本"
+        @p 这是一个非常长的段落，用于测试长文本的解析和渲染性能。
+          Nova 是一种全新的可编程标记语言，它统一了文档与数据，
+          提供前所未有的编写体验。Nova 的设计理念是"一切皆块"，
+          文档元素、元数据、样式、数据类型、宏都是块，语法形式统一。
+          块内容由缩进界定，省略闭合标记，类似 YAML 和 Python。
+          块类型通过命令名调用，属性写在圆括号里，子块写在缩进大括号里，
+          这是一种函数式标记。内联采用自然书写，数据表可采用紧凑的类 CSV
+          表示或外部引用。Nova 还支持强类型可编译特性，可内嵌类型定义和接口，
+          直接生成代码或验证数据。数学与宏不变质，保留 TeX 强大排版，
+          但将其融入统一语法。
+    }
+
+    @section(id: "edge-multi-commands") {
+        @title "同一行多个命令"
+        @p 以下测试同一行多个 @code{@} 命令：
+        @chapter(id: "edge-test") @label(sec:edge-test) {
+            @title "多命令行测试"
+            @p 该章节 ID 为 @code{edge-test}，标签为 @code{sec:edge-test}。
+        }
+    }
+
+    @section(id: "edge-mixed-lists") {
+        @title "混合列表"
+        @p 列表中包含各种元素：
+        @ul {
+            - 纯文本项
+            - @strong "加粗项"
+            - @em{强调项} 和普通文本混合
+            - @code{item.code()} 内联代码
+            - @p "块级段落项"
+              @note "附注信息"
+            - @ul {
+                  - 嵌套列表 A
+                  - 嵌套列表 B
+              }
+        }
+    }
+
+    @section(id: "edge-if-nested") {
+        @title "嵌套条件"
+        @if(true) {
+            @p "外层条件为真"
+            @if(true) {
+                @p "内层条件也为真"
+            }
+            @else {
+                @p "内层条件为假（不会显示）"
+            }
+        }
+    }
+}
