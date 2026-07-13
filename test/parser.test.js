@@ -192,6 +192,15 @@ describe("Parser", () => {
     assert.deepStrictEqual(tbl.data.rows[0], ['1', '2']);
   });
 
+  it('parse @table header/row without braces', () => {
+    const src = '@table { @header A, B @row 1, 2 }';
+    const tokens = tokenize(src);
+    const ast = parse(tokens, src);
+    const tbl = ast.data.children[0];
+    assert.deepStrictEqual(tbl.data.headers, ['A', 'B']);
+    assert.deepStrictEqual(tbl.data.rows[0], ['1', '2']);
+  });
+
   it('parse @table array data', () => {
     const src = '@table { [["a","b"],["c","d"]] }';
     const tokens = tokenize(src);
@@ -199,6 +208,16 @@ describe("Parser", () => {
     const tbl = ast.data.children[0];
     assert.deepStrictEqual(tbl.data.data[0], ['a', 'b']);
     assert.deepStrictEqual(tbl.data.data[1], ['c', 'd']);
+  });
+
+  it('parse standalone table array data', () => {
+    const src = '[[1,2],[3,4]]';
+    const tokens = tokenize(src);
+    const ast = parse(tokens, src);
+    const tbl = ast.data.children[0];
+    assert.strictEqual(tbl.tag, 'table_block');
+    assert.deepStrictEqual(tbl.data.data[0], ['1', '2']);
+    assert.deepStrictEqual(tbl.data.data[1], ['3', '4']);
   });
 
   it('parse @config mapping', () => {

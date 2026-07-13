@@ -403,4 +403,16 @@ describe("Interpreter", () => {
     const html = renderStr('@def bold(@content) { @strong{@content} } @bold { @p hi }');
     assert.ok(html.includes('hi'));
   });
+
+  it('macro with block param as direct body node', () => {
+    const html = renderStr('@def wrap(@content) { @content } @wrap { @p hello }');
+    assert.ok(html.includes('hello'));
+  });
+
+  it('macro with multi-paragraph body returns wrapper block', () => {
+    const html = renderStr('@def multi() {\n  @p first\n\n  @p second\n} @multi()');
+    assert.ok(html.includes('first'));
+    assert.ok(html.includes('second'));
+    assert.ok(html.includes('nova-multi'));
+  });
 });
