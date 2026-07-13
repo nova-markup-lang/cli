@@ -430,4 +430,71 @@ describe("Parser", () => {
     const tokens = tokenize(src);
     assert.throws(() => parse(tokens, src), /ParseError/);
   });
+
+  it('parse braced string in attr value (no quotes)', () => {
+    const src = '@img(src: {x})';
+    const tokens = tokenize(src);
+    const ast = parse(tokens, src);
+    assert.strictEqual(ast.data.children[0].data.attrs.src, 'x');
+  });
+
+  it('parse braced string with nested braces', () => {
+    const src = '@img(src: {outer{inner}})';
+    const tokens = tokenize(src);
+    const ast = parse(tokens, src);
+    const srcVal = ast.data.children[0].data.attrs.src;
+    assert.ok(srcVal.includes('outer'));
+    assert.ok(srcVal.includes('inner'));
+  });
+
+  it('parse braced string with string and command inside', () => {
+    const src = '@img(src: {"str" @cmd (parens)})';
+    const tokens = tokenize(src);
+    const ast = parse(tokens, src);
+    const srcVal = ast.data.children[0].data.attrs.src;
+    assert.ok(srcVal.includes('str'));
+    assert.ok(srcVal.includes('@cmd'));
+    assert.ok(srcVal.includes('parens'));
+  });
+
+  it('parse inline braced content with math, interp, newline, comma, operators', () => {
+    const src = '@p @span { $x$ #{y} a\nb c, d *e* f(g) [h] }';
+    const tokens = tokenize(src);
+    const ast = parse(tokens, src);
+    const span = ast.data.children[0].data.inline_content.find(
+      n => n.tag === 'inline_block' && n.data.name === 'span'
+    );
+    assert.ok(span, 'expected span inline_block');
+    const hasMath = span.data.content.some(n => n.tag === 'math_inline');
+    const hasInterp = span.data.content.some(n => n.tag === 'interpolation');
+    assert.ok(hasMath, 'expected $...$ rendered as math_inline');
+    assert.ok(hasInterp, 'expected #{...} rendered as interpolation');
+  });
+
+  it('parse inline braced content with unexpected lbrace triggers default case', () => {
+    const src = '@p @span { a { b }';
+    const tokens = tokenize(src);
+    const ast = parse(tokens, src);
+    const span = ast.data.children[0].data.inline_content.find(
+      n => n.tag === 'inline_block' && n.data.name === 'span'
+    );
+    assert.ok(span);
+  });
+
+  it('parse inline braced content unclosed brace triggers skipToRbrace', () => {
+    const src = '@p @span { a';
+    const tokens = tokenize(src);
+    const ast = parse(tokens, src);
+    const span = ast.data.children[0].data.inline_content.find(
+      n => n.tag === 'inline_block' && n.data.name === 'span'
+    );
+    assert.ok(span);
+  });
+
+  it('parse braced string with bare at sign', () => {
+    const src = '@img(src: {@})';
+    const tokens = tokenize(src);
+    const ast = parse(tokens, src);
+    assert.strictEqual(ast.data.children[0].data.attrs.src, '@');
+  });
 });
