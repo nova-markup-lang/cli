@@ -497,4 +497,42 @@ describe("Parser", () => {
     const ast = parse(tokens, src);
     assert.strictEqual(ast.data.children[0].data.attrs.src, '@');
   });
+
+  it('parse lbrace starts block children after inline', () => {
+    const src = '@p a @em{hi} {world}';
+    const tokens = tokenize(src);
+    const ast = parse(tokens, src);
+    const p = ast.data.children[0];
+    assert.ok(p.data.inline_content.length > 0);
+    assert.ok(p.data.inline_content.some(n => n.tag === 'inline_block' && n.data.name === 'em'));
+  });
+
+  it('parse inline command value with braced content', () => {
+    const src = '@div(class: @dynamic{val})';
+    const tokens = tokenize(src);
+    const ast = parse(tokens, src);
+    const cls = ast.data.children[0].data.attrs.class;
+    assert.ok(cls.includes('@dynamic'));
+    assert.ok(cls.includes('val'));
+  });
+
+  it('parse ref with comma separator', () => {
+    const src = '@p see @ref(sec:intro, fig:1)';
+    const tokens = tokenize(src);
+    const ast = parse(tokens, src);
+    const ref = ast.data.children[0].data.inline_content.find(
+      n => n.tag === 'inline_block' && n.data.name === 'ref'
+    );
+    assert.ok(ref);
+  });
+
+  it('parse ref with multi-line args', () => {
+    const src = '@p see @ref(\n  sec:intro\n)';
+    const tokens = tokenize(src);
+    const ast = parse(tokens, src);
+    const ref = ast.data.children[0].data.inline_content.find(
+      n => n.tag === 'inline_block' && n.data.name === 'ref'
+    );
+    assert.ok(ref);
+  });
 });

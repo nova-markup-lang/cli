@@ -165,4 +165,8 @@ describe("Lexer", () => {
     assert.strictEqual(t[0].type, 'at');
     assert.strictEqual(t[1].type, 'math_inline');
   });
+
+  it("unterminated display math throws", () => {
+    assert.throws(() => tokenize('$$unterminated'), /LexerError/);
+  });
 });

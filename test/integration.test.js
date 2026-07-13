@@ -471,4 +471,81 @@ describe("Integration", () => {
     const tex = renderLatex(doc);
     assert.ok(tex.includes("\\emph{note}"));
   });
+
+  it('render latex section title with math', () => {
+    const src = '@section { @title Formula $E=mc^2$More @p body }';
+    const tokens = tokenize(src);
+    const ast = parse(tokens, src);
+    const doc = interpret(ast);
+    const tex = renderLatex(doc);
+    assert.ok(tex.includes("$E=mc^2$"));
+  });
+
+  it('render latex section title with interpolation', () => {
+    const src = '@section { @title "Value #{unknownVar}" @p body }';
+    const tokens = tokenize(src);
+    const ast = parse(tokens, src);
+    const doc = interpret(ast);
+    const tex = renderLatex(doc);
+    assert.ok(tex.includes("unknownVar"));
+  });
+
+  it('render latex block-level a with children', () => {
+    const src = '@a(href: "https://x.com") { @p Click @strong{now} }';
+    const tokens = tokenize(src);
+    const ast = parse(tokens, src);
+    const doc = interpret(ast);
+    const tex = renderLatex(doc);
+    assert.ok(tex.includes("\\href{https://x.com}"));
+    assert.ok(tex.includes("Click"));
+    assert.ok(tex.includes("\\textbf"));
+  });
+
+  it('render latex block-level a with children', () => {
+    const src = '@a(href: "https://x.com") { @p Click @strong{now} }';
+    const tokens = tokenize(src);
+    const ast = parse(tokens, src);
+    const doc = interpret(ast);
+    const tex = renderLatex(doc);
+    assert.ok(tex.includes("\\href{https://x.com}"));
+    assert.ok(tex.includes("Click"));
+    assert.ok(tex.includes("\\textbf"));
+  });
+
+  it('render latex default unknown block', () => {
+    const src = '@unknown { @p fallthrough }';
+    const tokens = tokenize(src);
+    const ast = parse(tokens, src);
+    const doc = interpret(ast);
+    const tex = renderLatex(doc);
+    assert.ok(tex.includes("fallthrough"));
+  });
+
+  it('render latex list item with block tag', () => {
+    const src = '- @div { @p nested }\n- plain';
+    const tokens = tokenize(src);
+    const ast = parse(tokens, src);
+    const doc = interpret(ast);
+    const tex = renderLatex(doc);
+    assert.ok(tex.includes("\\begin{itemize}"));
+    assert.ok(tex.includes("nested"));
+  });
+
+  it('render html code block with complex children', () => {
+    const src = '@code { fn(@{x}) }';
+    const tokens = tokenize(src);
+    const ast = parse(tokens, src);
+    const doc = interpret(ast);
+    const html = render(doc);
+    assert.ok(html.includes('fn'));
+  });
+
+  it('render html default unknown block', () => {
+    const src = '@custom { @p text }';
+    const tokens = tokenize(src);
+    const ast = parse(tokens, src);
+    const doc = interpret(ast);
+    const html = render(doc);
+    assert.ok(html.includes('nova-custom'));
+  });
 });
