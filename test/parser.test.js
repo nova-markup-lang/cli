@@ -535,4 +535,13 @@ describe("Parser", () => {
     );
     assert.ok(ref);
   });
+
+  it('parse inline command value with interp_start in attr', () => {
+    const src = '@img(src: @cmd#{x})';
+    const tokens = tokenize(src);
+    const ast = parse(tokens, src);
+    const srcVal = ast.data.children[0].data.attrs.src;
+    assert.ok(srcVal.includes('@cmd'));
+    assert.ok(srcVal.includes('#{x}'));
+  });
 });

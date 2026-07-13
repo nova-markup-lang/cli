@@ -560,4 +560,19 @@ describe("Interpreter", () => {
     const html = render(doc);
     assert.ok(html.includes('done'));
   });
+
+  it('@code with interpolation and defined variable', () => {
+    const html = renderStr('@def greet(name) { @code { #{name} } } @greet("World")');
+    assert.ok(html.includes('World'));
+  });
+
+  it('@code with interpolation and undefined variable', () => {
+    const html = renderStr('@def run() { @code { #{undefinedVar} } } @run()');
+    assert.ok(html.includes('[code error:'));
+  });
+
+  it('@code with execution error', () => {
+    const html = renderStr('@def run() { @code { nonexistentFn() } } @run()');
+    assert.ok(html.includes('[code error:'));
+  });
 });

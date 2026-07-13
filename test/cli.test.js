@@ -2,7 +2,7 @@ const { describe, it } = require("node:test");
 const assert = require("node:assert");
 const fs = require("fs");
 const path = require("path");
-const { execSync } = require("child_process");
+const { execSync, spawn } = require("child_process");
 
 describe("CLI smoke tests", () => {
   const nova = path.join(__dirname, "..", "bin", "nova.js");
@@ -320,5 +320,66 @@ describe("CLI smoke tests", () => {
   it('render with extra arg', () => {
     const out = run('examples/builtins.nv extra -i examples/math.nv');
     assert.ok(out.includes('<!DOCTYPE html>'), `out=${JSON.stringify(out.slice(0, 200))}`);
+  });
+
+  // ── watch: nonexistent file (cli-cmds.js:113) ───────────────
+  it('error: watch nonexistent file', () => {
+    try {
+      run('watch nonexistent.nv');
+      assert.fail('should have thrown');
+    } catch (e) {
+      assert.ok(e.stderr.includes('file not found'), `stderr=${JSON.stringify(e.stderr)}`);
+      assert.notEqual(e.status, 0);
+    }
+  });
+
+  // ── watch: detects file change and rebuilds (cli-cmds.js:99-153) ─
+  it('watch rebuilds on file change', { timeout: 10_000 }, async () => {
+    const tmpFile = '/tmp/nova-test-watch.nv';
+    const tmpHtml = '/tmp/nova-test-watch.html';
+
+    for (const f of [tmpFile, tmpHtml]) {
+      if (fs.existsSync(f)) fs.unlinkSync(f);
+    }
+
+    fs.writeFileSync(tmpFile, '@p hello', 'utf-8');
+
+    const proc = spawn('node', [path.join(__dirname, '..', 'bin', 'nova.js'), 'watch', tmpFile], {
+      cwd: path.join(__dirname, '..'),
+      stdio: ['pipe', 'pipe', 'pipe'],
+    });
+
+    const out = { stdout: '', stderr: '' };
+    proc.stdout.on('data', (d) => { out.stdout += d.toString(); });
+    proc.stderr.on('data', (d) => { out.stderr += d.toString(); });
+
+    let exited = false;
+    proc.on('exit', () => { exited = true; });
+
+    try {
+      // Wait for initial build + watch setup
+      await new Promise((r) => setTimeout(r, 500));
+
+      // Modify the file
+      fs.appendFileSync(tmpFile, '\n@p world', 'utf-8');
+
+      // Wait for debounce (100ms) + rebuild
+      await new Promise((r) => setTimeout(r, 600));
+
+      // Send SIGINT to trigger graceful shutdown
+      proc.kill('SIGINT');
+      await new Promise((r) => setTimeout(r, 300));
+
+      if (!exited) proc.kill('SIGKILL');
+
+      const output = out.stdout + out.stderr;
+      assert.ok(output.includes('rebuilt'), `expected "rebuilt" in output: ${JSON.stringify(output)}`);
+      assert.ok(fs.existsSync(tmpHtml), `expected output file ${tmpHtml} to exist`);
+    } finally {
+      if (!exited) { proc.kill('SIGKILL'); }
+      for (const f of [tmpFile, tmpHtml]) {
+        if (fs.existsSync(f)) fs.unlinkSync(f);
+      }
+    }
   });
 });
