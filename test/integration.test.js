@@ -286,4 +286,189 @@ describe("Integration", () => {
     assert.ok(html.includes("<title>Test</title>"));
     assert.ok(html.includes("content"));
   });
+
+  it('render latex abstract block', () => {
+    const src = '@abstract { @p summary }';
+    const tokens = tokenize(src);
+    const ast = parse(tokens, src);
+    const doc = interpret(ast);
+    const tex = renderLatex(doc);
+    assert.ok(tex.includes("\\begin{abstract}"));
+    assert.ok(tex.includes("\\textbf{Abstract}"));
+    assert.ok(tex.includes("\\end{abstract}"));
+    assert.ok(tex.includes("summary"));
+  });
+
+  it('render latex label', () => {
+    const src = '@p text @label(fig:1)';
+    const tokens = tokenize(src);
+    const ast = parse(tokens, src);
+    const doc = interpret(ast);
+    const tex = renderLatex(doc);
+    assert.ok(tex.includes("\\label{fig:1}"));
+  });
+
+  it('render latex img with attributes', () => {
+    const src = '@img(src: "pic.png" width: "0.5\\\\textwidth" height: "3cm" alt: "caption")';
+    const tokens = tokenize(src);
+    const ast = parse(tokens, src);
+    const doc = interpret(ast);
+    const tex = renderLatex(doc);
+    assert.ok(tex.includes("\\includegraphics[width=0.5\\textwidth,height=3cm]{pic.png}"));
+    assert.ok(tex.includes("caption"));
+  });
+
+  it('render latex img without attributes', () => {
+    const src = '@img(src: "pic.png")';
+    const tokens = tokenize(src);
+    const ast = parse(tokens, src);
+    const doc = interpret(ast);
+    const tex = renderLatex(doc);
+    assert.ok(tex.includes("\\includegraphics{pic.png}"));
+  });
+
+  it('render latex toc', () => {
+    const src = '@toc';
+    const tokens = tokenize(src);
+    const ast = parse(tokens, src);
+    const doc = interpret(ast);
+    const tex = renderLatex(doc);
+    assert.ok(tex.includes("\\tableofcontents"));
+  });
+
+  it('render latex bibliography', () => {
+    const src = '@bibliography { @entry(key: "k" author: "A" title: "T" year: "2024") }';
+    const tokens = tokenize(src);
+    const ast = parse(tokens, src);
+    const doc = interpret(ast);
+    const tex = renderLatex(doc);
+    assert.ok(tex.includes("\\begin{thebibliography}"));
+    assert.ok(tex.includes("\\bibitem{k}"));
+    assert.ok(tex.includes("\\textit{T}"));
+    assert.ok(tex.includes("A"));
+    assert.ok(tex.includes("2024"));
+    assert.ok(tex.includes("\\end{thebibliography}"));
+  });
+
+  it('render latex meta and config as comments', () => {
+    const src = '@meta { key: val } @config { opt: 1 }';
+    const tokens = tokenize(src);
+    const ast = parse(tokens, src);
+    const doc = interpret(ast);
+    const tex = renderLatex(doc);
+    assert.ok(tex.includes("% meta:"));
+    assert.ok(tex.includes("% config:"));
+  });
+
+  it('render latex strong em span block-level', () => {
+    const src = '@p @strong{bold} @em{italic} @span{text}';
+    const tokens = tokenize(src);
+    const ast = parse(tokens, src);
+    const doc = interpret(ast);
+    const tex = renderLatex(doc);
+    assert.ok(tex.includes("\\textbf{bold}"));
+    assert.ok(tex.includes("\\emph{italic}"));
+    assert.ok(tex.includes("text"));
+  });
+
+  it('render latex table with headers', () => {
+    const src = '@table { @header{a|b|c} @row{1|2|3} }';
+    const tokens = tokenize(src);
+    const ast = parse(tokens, src);
+    const doc = interpret(ast);
+    const tex = renderLatex(doc);
+    assert.ok(tex.includes("\\begin{longtable}"));
+    assert.ok(tex.includes("a & b & c"));
+    assert.ok(tex.includes("\\hline"));
+    assert.ok(tex.includes("1 & 2 & 3"));
+  });
+
+  it('render latex for loop', () => {
+    const src = '@for(i in 3) { @p item-#{i} }';
+    const tokens = tokenize(src);
+    const ast = parse(tokens, src);
+    const doc = interpret(ast);
+    const tex = renderLatex(doc);
+    assert.ok(tex.includes("item-0"));
+    assert.ok(tex.includes("item-1"));
+    assert.ok(tex.includes("item-2"));
+  });
+
+  it('render latex page header body div', () => {
+    const src = '@page { @header { @p hdr } @body { @p main } @div { @p inner } }';
+    const tokens = tokenize(src);
+    const ast = parse(tokens, src);
+    const doc = interpret(ast);
+    const tex = renderLatex(doc);
+    assert.ok(tex.includes("hdr"));
+    assert.ok(tex.includes("main"));
+    assert.ok(tex.includes("inner"));
+  });
+
+  it('render latex ref unresolved fallback', () => {
+    const src = '@p @ref(key: "missing"){fallback}';
+    const tokens = tokenize(src);
+    const ast = parse(tokens, src);
+    const doc = interpret(ast);
+    const tex = renderLatex(doc);
+    assert.ok(tex.includes("fallback"));
+  });
+
+  it('render latex cite unresolved fallback', () => {
+    const src = '@p @cite(missing)';
+    const tokens = tokenize(src);
+    const ast = parse(tokens, src);
+    const doc = interpret(ast);
+    const tex = renderLatex(doc);
+    assert.ok(tex.includes("[missing]"));
+  });
+
+  it('render latex a with href', () => {
+    const src = '@p click @a(href: "https://x.com"){link} now';
+    const tokens = tokenize(src);
+    const ast = parse(tokens, src);
+    const doc = interpret(ast);
+    const tex = renderLatex(doc);
+    assert.ok(tex.includes("\\href{https://x.com}{link}"));
+  });
+
+  it('render latex code with interpolation and inline_block', () => {
+    const src = '@code{const #{x} = #{y};}';
+    const tokens = tokenize(src);
+    const ast = parse(tokens, src);
+    const doc = interpret(ast);
+    const tex = renderLatex(doc);
+    assert.ok(tex.includes("\\begin{lstlisting}"));
+  });
+
+  it('render latex special chars escaped', () => {
+    const src = '@p 100% of 10 &tag _tilde~ hat^ text';
+    const tokens = tokenize(src);
+    const ast = parse(tokens, src);
+    const doc = interpret(ast);
+    const tex = renderLatex(doc);
+    assert.ok(tex.includes("\\%"));
+    assert.ok(tex.includes("\\&"));
+    assert.ok(tex.includes("\\_"));
+    assert.ok(tex.includes("\\textasciitilde{}"));
+    assert.ok(tex.includes("\\textasciicircum{}"));
+  });
+
+  it('render latex interpolation in paragraph', () => {
+    const src = '@p value is #{42}';
+    const tokens = tokenize(src);
+    const ast = parse(tokens, src);
+    const doc = interpret(ast);
+    const tex = renderLatex(doc);
+    assert.ok(tex.includes("42"));
+  });
+
+  it('render latex abstract with inline formatting', () => {
+    const src = '@abstract { @p @em{note} }';
+    const tokens = tokenize(src);
+    const ast = parse(tokens, src);
+    const doc = interpret(ast);
+    const tex = renderLatex(doc);
+    assert.ok(tex.includes("\\emph{note}"));
+  });
 });

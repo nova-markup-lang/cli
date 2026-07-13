@@ -331,4 +331,84 @@ describe("Parser", () => {
     assert.strictEqual(span.data.attrs.class, 'hl');
     assert.strictEqual(span.data.content[0].data.value, 'b');
   });
+
+  it('parse inline braced string with nested brace', () => {
+    const src = '@img(src: "{x}")';
+    const tokens = tokenize(src);
+    const ast = parse(tokens, src);
+    const img = ast.data.children[0];
+    assert.ok(img.data.attrs.src.includes('{x}') || img.data.attrs.src === '{x}');
+  });
+
+  it('parse inline braced string with command and parens', () => {
+    const src = '@p @span(class: "{@foo (x)}"){hi}';
+    const tokens = tokenize(src);
+    const ast = parse(tokens, src);
+    const span = ast.data.children[0].data.inline_content.find(n => n.tag === 'inline_block');
+    assert.ok(span);
+    assert.ok(span.data.attrs.class.includes('@foo'));
+    assert.ok(span.data.attrs.class.includes('(x)'));
+  });
+
+  it('parse inline braced content with math', () => {
+    const src = '@p { $a+b$ text }';
+    const tokens = tokenize(src);
+    const ast = parse(tokens, src);
+    const children = ast.data.children[0].data.children;
+    assert.ok(children.some(n => n.tag === 'math_inline'));
+  });
+
+  it('parse list item with string and number', () => {
+    const src = '- item "str" 42';
+    const tokens = tokenize(src);
+    const ast = parse(tokens, src);
+    const item = ast.data.children[0].data.items[0];
+    assert.ok(item);
+  });
+
+  it('parse list item with at symbol', () => {
+    const src = '- a@@b';
+    const tokens = tokenize(src);
+    const ast = parse(tokens, src);
+    const item = ast.data.children[0].data.items[0];
+    assert.ok(item);
+  });
+
+  it('parse list item with math inline', () => {
+    const src = '- a $x$ b';
+    const tokens = tokenize(src);
+    const ast = parse(tokens, src);
+    const list = ast.data.children[0];
+    assert.ok(list.data.items.length > 0);
+  });
+
+  it('parse list item with interpolation', () => {
+    const src = '- #{x}';
+    const tokens = tokenize(src);
+    const ast = parse(tokens, src);
+    const list = ast.data.children[0];
+    assert.ok(list.data.items.length > 0);
+  });
+
+  it('parse for without parens', () => {
+    const src = '@for x in 3 { @p hi }';
+    const tokens = tokenize(src);
+    const ast = parse(tokens, src);
+    const block = ast.data.children[0];
+    assert.strictEqual(block.tag, 'for_block');
+  });
+
+  it('parse for with comma', () => {
+    const src = '@for(i, items) { @p #{i} }';
+    const tokens = tokenize(src);
+    const ast = parse(tokens, src);
+    const block = ast.data.children[0];
+    assert.strictEqual(block.tag, 'for_block');
+  });
+
+  it('parse error shows source context', () => {
+    const src = '@p {';
+    const tokens = tokenize(src);
+    assert.throws(() => parse(tokens, src), /ParseError/);
+  });
 });

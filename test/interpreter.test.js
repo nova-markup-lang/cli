@@ -371,4 +371,36 @@ describe("Interpreter", () => {
     assert.ok(html.includes('justtext'));
     assert.ok(html.includes('<code>'));
   });
+
+  it('macro with block param in inline_content', () => {
+    const html = renderStr('@def wrap(@content) { @span{@content} } @wrap { @p hi }');
+    assert.ok(html.includes('hi'));
+  });
+
+  it('macro with multiple body statements returns block', () => {
+    const html = renderStr('@def two() { @p first @p second } @two()');
+    assert.ok(html.includes('first'));
+    assert.ok(html.includes('second'));
+  });
+
+  it('macro block param used inside children', () => {
+    const html = renderStr('@def box(@content) { @div { @content } } @box { @p inner }');
+    assert.ok(html.includes('inner'));
+  });
+
+  it('macro with code block inside body', () => {
+    const html = renderStr('@def calc() { @code { 2 + 3 } } @calc()');
+    assert.ok(html.includes('5'));
+  });
+
+  it('macro with kwargs default value used', () => {
+    const html = renderStr('@def greet(name: String = "World") { @p Hello #{name} } @greet()');
+    assert.ok(html.includes('Hello'));
+    assert.ok(html.includes('World'));
+  });
+
+  it('macro block param replaced in inline_content', () => {
+    const html = renderStr('@def bold(@content) { @strong{@content} } @bold { @p hi }');
+    assert.ok(html.includes('hi'));
+  });
 });
