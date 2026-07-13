@@ -12,5 +12,5 @@
     "resolveJsonModule": true,
     "types": ["node"]
   },
-  "include": ["lib/*.js"]
+  "include": ["lib/*.js", "bin/**/*.js"]
 }
