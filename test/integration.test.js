@@ -548,4 +548,93 @@ describe("Integration", () => {
     const html = render(doc);
     assert.ok(html.includes('nova-custom'));
   });
+
+  it('render latex standalone math at document level', () => {
+    const src = '$x$ $$y$$';
+    const tokens = tokenize(src);
+    const ast = parse(tokens, src);
+    const doc = interpret(ast);
+    const tex = renderLatex(doc);
+    assert.ok(tex.includes('$x$'));
+    assert.ok(tex.includes('\\[y\\]'));
+  });
+
+  it('render latex block-level strong em span', () => {
+    const src = '@strong { @p bold text } @em { @p italic text } @span { @p plain text }';
+    const tokens = tokenize(src);
+    const ast = parse(tokens, src);
+    const doc = interpret(ast);
+    const tex = renderLatex(doc);
+    assert.ok(tex.includes('\\textbf{bold text}'));
+    assert.ok(tex.includes('\\emph{italic text}'));
+    assert.ok(tex.includes('\\text{plain text}'));
+  });
+
+  it('render latex paragraph with braced text children', () => {
+    const src = '@p text @em{hi} { "child" }';
+    const tokens = tokenize(src);
+    const ast = parse(tokens, src);
+    const doc = interpret(ast);
+    const tex = renderLatex(doc);
+    assert.ok(tex.includes('text'));
+    assert.ok(tex.includes('\\emph{hi}'));
+    assert.ok(tex.includes('child'));
+  });
+
+  it('render latex for loop with text output', () => {
+    const src = '@for(x in 42) { #{x} }';
+    const tokens = tokenize(src);
+    const ast = parse(tokens, src);
+    const doc = interpret(ast);
+    const tex = renderLatex(doc);
+    assert.ok(tex.includes('42'));
+  });
+
+  it('render latex top-level label', () => {
+    const src = '@label(fig:main)';
+    const tokens = tokenize(src);
+    const ast = parse(tokens, src);
+    const doc = interpret(ast);
+    const tex = renderLatex(doc);
+    assert.ok(tex.includes('\\label{fig:main}'));
+  });
+
+  it('render latex section title with display math', () => {
+    const src = '@section { @title Title $$display$$ end @p body }';
+    const tokens = tokenize(src);
+    const ast = parse(tokens, src);
+    const doc = interpret(ast);
+    const tex = renderLatex(doc);
+    assert.ok(tex.includes('\\[display\\]'));
+  });
+
+  it('render html standalone math at document level', () => {
+    const src = '$x$ $$y$$';
+    const tokens = tokenize(src);
+    const ast = parse(tokens, src);
+    const doc = interpret(ast);
+    const html = render(doc);
+    assert.ok(html.includes('class="math"'));
+    assert.ok(html.includes('class="math-display"'));
+    assert.ok(html.includes('x'));
+    assert.ok(html.includes('y'));
+  });
+
+  it('render html for loop with interpolation output', () => {
+    const src = '@for(x in 99) { #{x} }';
+    const tokens = tokenize(src);
+    const ast = parse(tokens, src);
+    const doc = interpret(ast);
+    const html = render(doc);
+    assert.ok(html.includes('99'));
+  });
+
+  it('render latex cite resolved', () => {
+    const src = '@bibliography { @entry(key: knuth, author: "Knuth") } @p see @cite(knuth)';
+    const tokens = tokenize(src);
+    const ast = parse(tokens, src);
+    const doc = interpret(ast);
+    const tex = renderLatex(doc);
+    assert.ok(tex.includes('\\cite{knuth}'));
+  });
 });
