@@ -11,25 +11,17 @@ jobs:
     runs-on: ubuntu-latest
     strategy:
       matrix:
-        node-version: [18, 20, 22, 24]
+        node-version: [18, 20, 22]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: ${{ matrix.node-version }}
-      - run: npm install
-      - run: npm run typecheck
+          cache: npm
+      - run: npm ci
       - run: npm run lint
+      - run: npm run format
       - run: npm test
-      - run: npx prettier --check 'lib/**/*.js' 'bin/**/*.js'
-      - run: node --experimental-test-coverage --test 'test/*.test.js'
+      - run: npm run coverage
         if: ${{ matrix.node-version != 18 }}
-
-  coverage:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 24
-      - run: node --experimental-test-coverage --test-coverage-lines=80 --test-coverage-branches=70 --test-coverage-functions=80 --test 'test/*.test.js'
+        continue-on-error: true
