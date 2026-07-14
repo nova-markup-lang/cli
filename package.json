@@ -21,6 +21,7 @@
     "code-generation"
   ],
   "main": "lib/index.js",
+  "types": "types/lib/index.d.ts",
   "bin": {
     "nova": "bin/nova.js"
   },
@@ -31,20 +32,31 @@
     "lint:fix": "eslint --config eslint.config.mjs --fix lib/ bin/",
     "format": "prettier --check 'lib/**/*.js' 'bin/**/*.js'",
     "format:write": "prettier --write 'lib/**/*.js' 'bin/**/*.js'",
-    "typecheck": "tsc --noEmit"
+    "prepare": "husky",
+    "typecheck": "tsc --noEmit",
+    "build:types": "tsc"
   },
   "files": [
     "bin/",
     "lib/",
-    "LICENSE"
+    "LICENSE",
+    "types/"
   ],
   "engines": {
     "node": ">=18"
+  },
+  "lint-staged": {
+    "*.js": [
+      "eslint --config eslint.config.mjs",
+      "prettier --check"
+    ]
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
     "@types/node": "^26.1.1",
     "eslint": "^10.6.0",
+    "husky": "^9.1.7",
+    "lint-staged": "^17.0.8",
     "prettier": "^3.9.5",
     "typescript": "^6.0.3"
   }
