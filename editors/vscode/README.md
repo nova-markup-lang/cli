@@ -1,5 +1,9 @@
 # Nova Language Support for VS Code
 
+<p align="center">
+  <img src="https://raw.githubusercontent.com/nova-lang/cli/main/logos/logo.png" alt="Nova" width="200">
+</p>
+
 Nova is a programmable markup language. This extension provides syntax highlighting, language configuration, and basic editor support for Nova (`.nv`) files.
 
 ## Features

@@ -1,5 +1,9 @@
 # Nova
 
+<p align="center">
+  <img src="logos/logo.png" alt="Nova" width="200">
+</p>
+
 **N**ested **O**rdered **V**ersatile **A**rchitecture — a programmable markup language.
 
 <p>
