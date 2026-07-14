@@ -1,0 +1,27 @@
+# Nova Language Support for VS Code
+
+Nova is a programmable markup language. This extension provides syntax highlighting, language configuration, and basic editor support for Nova (`.nv`) files.
+
+## Features
+
+- **Syntax highlighting** for all Nova constructs: blocks, inline commands, interpolations, math, strings, lists, tables, attributes, numbers, booleans, null, and operators
+- **Language configuration**: auto-closing brackets, surrounding pairs, and bracket matching
+- **Format on save** option: toggle via `nova.formatOnSave` setting
+
+## Requirements
+
+Visual Studio Code version 1.84.0 or higher.
+
+## Extension Settings
+
+This extension contributes the following setting:
+
+* `nova.formatOnSave`: Enable/disable formatting Nova files on save
+
+## Known Issues
+
+None at this time.
+
+## License
+
+MIT

@@ -1,0 +1,132 @@
+{
+  "scopeName": "source.nova",
+  "name": "Nova",
+  "fileTypes": [".nv"],
+  "patterns": [
+    { "include": "#display-math" },
+    { "include": "#inline-math" },
+    { "include": "#keyword-control" },
+    { "include": "#command-with-braces" },
+    { "include": "#command-simple" },
+    { "include": "#interpolation" },
+    { "include": "#string-double" },
+    { "include": "#string-single" },
+    { "include": "#number" },
+    { "include": "#boolean" },
+    { "include": "#null" },
+    { "include": "#comment-line" },
+    { "include": "#comment-block" },
+    { "include": "#operator" },
+    { "include": "#punctuation-bracket" },
+    { "include": "#punctuation-separator" },
+    { "include": "#list-marker" }
+  ],
+  "repository": {
+    "display-math": {
+      "begin": "\\$\\$",
+      "end": "\\$\\$",
+      "name": "support.function.math.nova",
+      "contentName": "support.function.math.nova"
+    },
+    "inline-math": {
+      "begin": "(?<![\\w$])\\$(?![\\$])",
+      "end": "\\$(?![\\$])",
+      "name": "support.function.math.nova",
+      "contentName": "support.function.math.nova"
+    },
+    "keyword-control": {
+      "match": "(?<![\\w@])(@(?:if|for|else|def|return))\\b",
+      "captures": {
+        "1": { "name": "keyword.control.nova" }
+      }
+    },
+    "command-with-braces": {
+      "begin": "(?<![\\w@])(@\\w+)([ \\t]*)(\\([^()]*\\))?([ \\t]*)(\\{)",
+      "beginCaptures": {
+        "1": { "name": "entity.name.tag.nova" },
+        "3": { "name": "meta.attribute.nova" },
+        "5": { "name": "punctuation.bracket.nova" }
+      },
+      "end": "\\}",
+      "endCaptures": {
+        "0": { "name": "punctuation.bracket.nova" }
+      },
+      "contentName": "meta.content.nova",
+      "patterns": [
+        { "include": "$self" }
+      ]
+    },
+    "command-simple": {
+      "match": "(?<![\\w@])@\\w+(?:\\([^()]*\\))?",
+      "name": "entity.name.tag.nova"
+    },
+    "interpolation": {
+      "begin": "#\\{",
+      "end": "\\}",
+      "name": "variable.other.interpolation.nova",
+      "patterns": [
+        { "include": "$self" }
+      ]
+    },
+    "string-double": {
+      "begin": "\"",
+      "end": "\"",
+      "name": "string.quoted.double.nova",
+      "patterns": [
+        { "include": "#string-escape" }
+      ]
+    },
+    "string-single": {
+      "begin": "'",
+      "end": "'",
+      "name": "string.quoted.single.nova",
+      "patterns": [
+        { "include": "#string-escape" }
+      ]
+    },
+    "string-escape": {
+      "match": "\\\\.",
+      "name": "constant.character.escape.nova"
+    },
+    "number": {
+      "match": "\\b\\d+(?:\\.\\d+)?\\b",
+      "name": "constant.numeric.nova"
+    },
+    "boolean": {
+      "match": "\\b(?:true|false)\\b",
+      "name": "constant.language.nova"
+    },
+    "null": {
+      "match": "\\bnull\\b",
+      "name": "constant.language.nova"
+    },
+    "comment-line": {
+      "begin": "//",
+      "end": "$",
+      "name": "comment.line.double-slash.nova"
+    },
+    "comment-block": {
+      "begin": "/\\*",
+      "end": "\\*/",
+      "name": "comment.block.nova"
+    },
+    "operator": {
+      "match": "==|!=|&&|\\|\\||\\bnot\\b|\\bin\\b|[+\\-*/!]",
+      "name": "keyword.operator.nova"
+    },
+    "punctuation-bracket": {
+      "match": "[\\[\\]{}()|]",
+      "name": "punctuation.bracket.nova"
+    },
+    "punctuation-separator": {
+      "match": "[:,;.]",
+      "name": "punctuation.separator.nova"
+    },
+    "list-marker": {
+      "match": "^(\\s*)([-+*])(\\s)",
+      "captures": {
+        "2": { "name": "punctuation.definition.list.nova" }
+      }
+    }
+  }
+}
