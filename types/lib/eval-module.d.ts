@@ -7,6 +7,7 @@ export function resolveModule(this: {
         sections: Record<string, {
             number: string;
             title: string;
+            hasId: boolean;
         }>;
         labels: Record<string, {
             id: string;
@@ -120,6 +121,7 @@ export function evalUse(this: {
         sections: Record<string, {
             number: string;
             title: string;
+            hasId: boolean;
         }>;
         labels: Record<string, {
             id: string;
@@ -234,6 +236,7 @@ export class evalUse {
             sections: Record<string, {
                 number: string;
                 title: string;
+                hasId: boolean;
             }>;
             labels: Record<string, {
                 id: string;

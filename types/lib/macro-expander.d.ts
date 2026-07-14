@@ -13,6 +13,7 @@ export function expandMacro(interp: {
         sections: Record<string, {
             number: string;
             title: string;
+            hasId: boolean;
         }>;
         labels: Record<string, {
             id: string;

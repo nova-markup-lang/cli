@@ -6,10 +6,11 @@ export class Interpreter {
     /** @type {Env} */ globalEnv: Env;
     /** @type {string} */ baseDir: string;
     /** @type {Set<string>} */ loadedModules: Set<string>;
-    /** @type {{ sections: Record<string,{number:string,title:string}>, labels: Record<string,{id:string}>, citations: Record<string,{number:number}> }} */ refs: {
+    /** @type {{ sections: Record<string,{number:string,title:string,hasId:boolean}>, labels: Record<string,{id:string}>, citations: Record<string,{number:number}> }} */ refs: {
         sections: Record<string, {
             number: string;
             title: string;
+            hasId: boolean;
         }>;
         labels: Record<string, {
             id: string;

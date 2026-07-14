@@ -7,6 +7,7 @@ export function evalIf(this: {
         sections: Record<string, {
             number: string;
             title: string;
+            hasId: boolean;
         }>;
         labels: Record<string, {
             id: string;
@@ -125,6 +126,7 @@ export function evalFor(this: {
         sections: Record<string, {
             number: string;
             title: string;
+            hasId: boolean;
         }>;
         labels: Record<string, {
             id: string;
@@ -245,6 +247,7 @@ export function evaluateCondition(this: {
         sections: Record<string, {
             number: string;
             title: string;
+            hasId: boolean;
         }>;
         labels: Record<string, {
             id: string;
@@ -358,6 +361,7 @@ export function parseCondition(this: {
         sections: Record<string, {
             number: string;
             title: string;
+            hasId: boolean;
         }>;
         labels: Record<string, {
             id: string;
