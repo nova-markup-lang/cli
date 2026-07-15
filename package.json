@@ -6,10 +6,10 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/nova-lang/cli.git"
+    "url": "git+https://github.com/nova-markup-lang/cli.git"
   },
   "bugs": {
-    "url": "https://github.com/nova-lang/cli/issues"
+    "url": "https://github.com/nova-markup-lang/cli/issues"
   },
   "homepage": "https://nova-lang.org",
   "keywords": [

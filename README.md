@@ -8,8 +8,8 @@
 
 <p>
   <a href="https://www.npmjs.com/package/@nova-lang/cli"><img src="https://img.shields.io/npm/v/@nova-lang/cli.svg?style=flat-square&logo=npm" alt="npm version"></a>
-  <a href="https://github.com/nova-lang/cli/blob/main/LICENSE"><img src="https://img.shields.io/npm/l/@nova-lang/cli.svg?style=flat-square" alt="MIT license"></a>
-  <a href="https://github.com/nova-lang/cli/actions"><img src="https://img.shields.io/github/actions/workflow/status/nova-lang/cli/ci.yml?style=flat-square&logo=github" alt="CI status"></a>
+  <a href="https://github.com/nova-markup-lang/cli/blob/main/LICENSE"><img src="https://img.shields.io/npm/l/@nova-lang/cli.svg?style=flat-square" alt="MIT license"></a>
+  <a href="https://github.com/nova-markup-lang/cli/actions"><img src="https://img.shields.io/github/actions/workflow/status/nova-lang/cli/ci.yml?style=flat-square&logo=github" alt="CI status"></a>
   <a href="https://nodejs.org"><img src="https://img.shields.io/node/v/@nova-lang/cli?style=flat-square&logo=node.js" alt="Node version"></a>
 </p>
 
@@ -32,7 +32,7 @@ npm install -g @nova-lang/cli
 ### From source
 
 ```bash
-git clone https://github.com/nova-lang/cli.git
+git clone https://github.com/nova-markup-lang/cli.git
 cd cli
 npm install
 npm link

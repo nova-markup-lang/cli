@@ -10,6 +10,6 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/nova-lang/ui.git"
+    "url": "git+https://github.com/nova-markup-lang/ui.git"
   }
 }

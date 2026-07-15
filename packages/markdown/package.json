@@ -10,6 +10,6 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/nova-lang/markdown.git"
+    "url": "git+https://github.com/nova-markup-lang/markdown.git"
   }
 }

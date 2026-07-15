@@ -15,7 +15,7 @@ Thank you for your interest in contributing to Nova! This document outlines how 
 
 ```bash
 # Clone the repository
-git clone https://github.com/nova-lang/cli.git
+git clone https://github.com/nova-markup-lang/cli.git
 cd cli
 
 # Install dependencies
@@ -165,4 +165,4 @@ Please be respectful and constructive. Review the [SECURITY.md](SECURITY.md) for
 
 ## Questions?
 
-Open an issue at [github.com/nova-lang/cli/issues](https://github.com/nova-lang/cli/issues).
+Open an issue at [github.com/nova-markup-lang/cli/issues](https://github.com/nova-markup-lang/cli/issues).
