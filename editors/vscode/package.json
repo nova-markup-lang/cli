@@ -2,7 +2,7 @@
   "name": "nova-markup-language",
   "displayName": "Nova Markup Language",
   "description": "Nova markup language support",
-  "version": "0.1.2",
+  "version": "0.1.3",
   "publisher": "nova-lang",
   "icon": "icons/nova-file.png",
   "main": "./src/extension.js",
