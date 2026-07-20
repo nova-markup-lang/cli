@@ -1,0 +1,14 @@
+{
+  "iconDefinitions": {
+    "_nova_file": {
+      "iconPath": "./icons/nova.svg"
+    }
+  },
+  "file": "_nova_file",
+  "fileExtensions": {
+    "nv": "_nova_file"
+  },
+  "languageIds": {
+    "nova": "_nova_file"
+  }
+}

@@ -42,6 +42,10 @@
         "extensions": [
           ".nv"
         ],
+        "icon": {
+          "light": "./icons/nova-light.svg",
+          "dark": "./icons/nova.svg"
+        },
         "configuration": "./language-configuration.json"
       }
     ],
@@ -56,6 +60,13 @@
       {
         "language": "nova",
         "path": "./snippets/nova.json"
+      }
+    ],
+    "iconThemes": [
+      {
+        "id": "nova-file-icons",
+        "label": "Nova File Icons",
+        "path": "./file-icon-theme.json"
       }
     ],
     "configuration": {
