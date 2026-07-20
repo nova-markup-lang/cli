@@ -4,6 +4,7 @@
   "description": "Nova markup language support",
   "version": "0.1.0",
   "publisher": "nova-lang",
+  "icon": "icon.png",
   "license": "MIT",
   "engines": {
     "vscode": "^1.84.0"
@@ -11,6 +12,25 @@
   "categories": [
     "Programming Languages"
   ],
+  "galleryBanner": {
+    "color": "#1a1b26",
+    "theme": "dark"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/nova-markup-lang/cli"
+  },
+  "bugs": {
+    "url": "https://github.com/nova-markup-lang/cli/issues"
+  },
+  "homepage": "https://github.com/nova-markup-lang/cli",
+  "scripts": {
+    "package": "vsce package",
+    "publish": "vsce publish"
+  },
+  "vsce": {
+    "dependencies": false
+  },
   "contributes": {
     "languages": [
       {
@@ -32,15 +52,24 @@
         "path": "./syntaxes/nova.tmLanguage.json"
       }
     ],
+    "snippets": [
+      {
+        "language": "nova",
+        "path": "./snippets/nova.json"
+      }
+    ],
     "configuration": {
       "title": "Nova",
       "properties": {
-        "nova.formatOnSave": {
+        "nova.enableSyntaxHighlighting": {
           "type": "boolean",
-          "default": false,
-          "description": "Format Nova files on save"
+          "default": true,
+          "description": "Enable/disable Nova syntax highlighting"
         }
       }
     }
+  },
+  "devDependencies": {
+    "@vscode/vsce": "^3.9.2"
   }
 }

@@ -10,7 +10,7 @@ Nova is a programmable markup language. This extension provides syntax highlight
 
 - **Syntax highlighting** for all Nova constructs: blocks, inline commands, interpolations, math, strings, lists, tables, attributes, numbers, booleans, null, and operators
 - **Language configuration**: auto-closing brackets, surrounding pairs, and bracket matching
-- **Format on save** option: toggle via `nova.formatOnSave` setting
+- **Snippets** for common Nova constructs: section, paragraph, links, code blocks, images, tables, if/else, and for loops
 
 ## Requirements
 
@@ -20,7 +20,7 @@ Visual Studio Code version 1.84.0 or higher.
 
 This extension contributes the following setting:
 
-* `nova.formatOnSave`: Enable/disable formatting Nova files on save
+* `nova.enableSyntaxHighlighting`: Enable/disable Nova syntax highlighting
 
 ## Known Issues
 

@@ -1,0 +1,42 @@
+{
+  "Section": {
+    "prefix": "section",
+    "body": "@section${1:($2)}{\n  @title{${3:Title}}\n  ${4}\n}",
+    "description": "Create a section block"
+  },
+  "Paragraph": {
+    "prefix": "p",
+    "body": "@p{${1:text}}",
+    "description": "Create a paragraph"
+  },
+  "Link": {
+    "prefix": "a",
+    "body": "@a{href: \"${1:url}\"}{${2:text}}",
+    "description": "Create a link"
+  },
+  "Code block": {
+    "prefix": "code",
+    "body": "@code{lang: \"${1:language}\"}{\n  ${2:code}\n}",
+    "description": "Create a code block"
+  },
+  "Image": {
+    "prefix": "img",
+    "body": "@img{src: \"${1:url}\", alt: \"${2:description}\"}",
+    "description": "Create an image"
+  },
+  "Table": {
+    "prefix": "table",
+    "body": "@table{headers: [${1:cols}]}{\n  ${2:rows}\n}",
+    "description": "Create a table"
+  },
+  "If condition": {
+    "prefix": "if",
+    "body": "@if(${1:condition}){\n  ${2}\n}@else{\n  ${3}\n}",
+    "description": "If-else condition"
+  },
+  "For loop": {
+    "prefix": "for",
+    "body": "@for(${1:item} in ${2:list}){\n  ${3}\n}",
+    "description": "For loop"
+  }
+}
