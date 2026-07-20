@@ -9,8 +9,16 @@ function activate(context) {
       provideCompletionItems(document, position) {
         const linePrefix = document.lineAt(position).text.slice(0, position.character);
         const items = [];
+        const atIndex = linePrefix.lastIndexOf("@");
 
         if (linePrefix.endsWith("@") || linePrefix.trim() === "" || /[{\s,(]$/.test(linePrefix)) {
+          const range = new vscode.Range(
+            position.line,
+            atIndex >= 0 ? atIndex : position.character,
+            position.line,
+            position.character,
+          );
+
           for (const cmd of [
             "section",
             "p",
@@ -30,7 +38,7 @@ function activate(context) {
             "page",
             "config",
           ]) {
-            items.push(createCommandCompletion(cmd, "block"));
+            items.push(createCommandCompletion(cmd, "block", range));
           }
           for (const cmd of [
             "em",
@@ -44,10 +52,10 @@ function activate(context) {
             "br",
             "span",
           ]) {
-            items.push(createCommandCompletion(cmd, "inline"));
+            items.push(createCommandCompletion(cmd, "inline", range));
           }
           for (const cmd of ["if", "for", "else", "elif", "def", "return"]) {
-            items.push(createCommandCompletion(cmd, "keyword"));
+            items.push(createCommandCompletion(cmd, "keyword", range));
           }
           for (const cmd of [
             "import",
@@ -59,13 +67,14 @@ function activate(context) {
             "service",
             "meta",
           ]) {
-            items.push(createCommandCompletion(cmd, "module"));
+            items.push(createCommandCompletion(cmd, "module", range));
           }
           for (const t of ["string", "number", "boolean", "any", "void", "object", "array"]) {
             items.push({
               label: t,
               kind: vscode.CompletionItemKind.TypeParameter,
               insertText: t,
+              range,
               detail: "Nova type",
             });
           }
@@ -172,7 +181,7 @@ function getDefinedVariables(document) {
   return vars;
 }
 
-function createCommandCompletion(name, type) {
+function createCommandCompletion(name, type, range) {
   const kinds = {
     block: vscode.CompletionItemKind.Class,
     inline: vscode.CompletionItemKind.Function,
@@ -196,6 +205,7 @@ function createCommandCompletion(name, type) {
     label: name,
     kind: kinds[type] || vscode.CompletionItemKind.Reference,
     insertText: new vscode.SnippetString(snippets[name] || `@${name}`),
+    range,
     detail: `Nova ${type} command`,
     documentation: `${type} command: @${name}`,
   };
