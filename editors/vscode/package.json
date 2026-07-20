@@ -1,9 +1,9 @@
 {
-  "name": "nova-lang",
-  "displayName": "Nova Language",
+  "name": "nova-markup-language",
+  "displayName": "Nova Markup Language",
   "description": "Nova markup language support",
-  "version": "0.1.0",
-  "publisher": "nova-lang",
+  "version": "0.1.1",
+  "publisher": "nova-markup-lang",
   "icon": "icon.png",
   "license": "MIT",
   "engines": {
