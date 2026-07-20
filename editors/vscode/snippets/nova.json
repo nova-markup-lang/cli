@@ -38,5 +38,75 @@
     "prefix": "for",
     "body": "@for(${1:item} in ${2:list}){\n  ${3}\n}",
     "description": "For loop"
+  },
+  "Variable definition": {
+    "prefix": "def",
+    "body": "@def ${1:name} = ${2:value}",
+    "description": "Define a variable"
+  },
+  "Import module": {
+    "prefix": "import",
+    "body": "@import \"${1:module}\"",
+    "description": "Import a module"
+  },
+  "Use module": {
+    "prefix": "use",
+    "body": "@use \"${1:module}\"",
+    "description": "Use a module"
+  },
+  "Note block": {
+    "prefix": "note",
+    "body": "@note{\n  @title{${1:Note}}\n  ${2:content}\n}",
+    "description": "Create a note block"
+  },
+  "Warning block": {
+    "prefix": "warn",
+    "body": "@warn{\n  @title{${1:Warning}}\n  ${2:content}\n}",
+    "description": "Create a warning block"
+  },
+  "Equation block": {
+    "prefix": "equation",
+    "body": "@equation{\n  ${1:content}\n}",
+    "description": "Create an equation block"
+  },
+  "Abstract": {
+    "prefix": "abstract",
+    "body": "@abstract{\n  ${1:content}\n}",
+    "description": "Create an abstract"
+  },
+  "Generic container": {
+    "prefix": "div",
+    "body": "@div${1:($2)}{\n  ${3:content}\n}",
+    "description": "Create a generic container"
+  },
+  "Cross reference": {
+    "prefix": "ref",
+    "body": "@ref{${1:id}}",
+    "description": "Create a cross-reference"
+  },
+  "Citation": {
+    "prefix": "cite",
+    "body": "@cite{${1:key}}",
+    "description": "Create a citation"
+  },
+  "Footnote": {
+    "prefix": "footnote",
+    "body": "@footnote{${1:text}}",
+    "description": "Create a footnote"
+  },
+  "Emphasis": {
+    "prefix": "em",
+    "body": "@em{${1:text}}",
+    "description": "Emphasis"
+  },
+  "Strong emphasis": {
+    "prefix": "strong",
+    "body": "@strong{${1:text}}",
+    "description": "Strong emphasis"
+  },
+  "Line break": {
+    "prefix": "br",
+    "body": "@br",
+    "description": "Line break"
   }
 }

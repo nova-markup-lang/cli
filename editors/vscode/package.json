@@ -4,10 +4,15 @@
   "description": "Nova markup language support",
   "version": "0.1.2",
   "publisher": "nova-lang",
-  "icon": "icon.png",
+  "icon": "icons/nova-file.png",
+  "main": "./src/extension.js",
+  "activationEvents": [
+    "onLanguage:nova"
+  ],
+  "enabledApiProposals": [],
   "license": "MIT",
   "engines": {
-    "vscode": "^1.84.0"
+    "vscode": "^1.85.0"
   },
   "categories": [
     "Programming Languages"
@@ -43,8 +48,8 @@
           ".nv"
         ],
         "icon": {
-          "light": "./icons/nova-light.svg",
-          "dark": "./icons/nova.svg"
+          "light": "./icons/nova-file.png",
+          "dark": "./icons/nova-file.png"
         },
         "configuration": "./language-configuration.json"
       }

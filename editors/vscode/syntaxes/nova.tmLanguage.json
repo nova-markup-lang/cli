@@ -5,9 +5,12 @@
   "patterns": [
     { "include": "#display-math" },
     { "include": "#inline-math" },
-    { "include": "#keyword-import" },
+    { "include": "#string-triple-double" },
     { "include": "#keyword-control" },
+    { "include": "#keyword-other" },
     { "include": "#command-with-braces" },
+    { "include": "#command-with-parens" },
+    { "include": "#code-block" },
     { "include": "#command-bracket" },
     { "include": "#command-simple" },
     { "include": "#interpolation" },
@@ -33,47 +36,93 @@
     "display-math": {
       "begin": "\\$\\$",
       "end": "\\$\\$",
-      "name": "support.function.math.nova",
-      "contentName": "support.function.math.nova"
+      "name": "support.function.math",
+      "contentName": "support.function.math"
     },
     "inline-math": {
       "begin": "(?<![\\w$])\\$(?![\\$])",
       "end": "\\$(?![\\$])",
-      "name": "support.function.math.nova",
-      "contentName": "support.function.math.nova"
+      "name": "support.function.math",
+      "contentName": "support.function.math"
     },
-    "keyword-import": {
-      "match": "(?<![\\w@])(@(?:import|use|def))\\b",
-      "captures": {
-        "1": { "name": "keyword.control.import.nova" }
-      }
+    "string-triple-double": {
+      "begin": "\"\"\"",
+      "end": "\"\"\"",
+      "name": "string.quoted.double",
+      "patterns": [
+        { "include": "#string-escape" },
+        { "include": "#interpolation-for-string" }
+      ]
     },
     "keyword-control": {
-      "match": "(?<![\\w@])(@(?:if|for|else|elif|def|return|import|use|export|include|macro|schema|service|meta))\\b",
+      "match": "(?<![\\w@])(@(?:if|for|else|elif|def|return))\\b",
       "captures": {
-        "1": { "name": "keyword.control.nova" }
+        "1": { "name": "keyword.control" }
+      }
+    },
+    "keyword-other": {
+      "match": "(?<![\\w@])(@(?:import|use|export|include|macro|schema|service|meta))\\b",
+      "captures": {
+        "1": { "name": "keyword.other" }
       }
     },
     "command-with-braces": {
       "begin": "(?<![\\w@])(@\\w+)([ \\t]*)(\\{)",
       "beginCaptures": {
-        "1": { "name": "entity.name.tag.nova" },
-        "3": { "name": "punctuation.bracket.nova" }
+        "1": { "name": "entity.name.tag" },
+        "3": { "name": "punctuation.bracket" }
       },
       "end": "\\}",
       "endCaptures": {
-        "0": { "name": "punctuation.bracket.nova" }
+        "0": { "name": "punctuation.bracket" }
       },
-      "contentName": "meta.content.nova",
+      "contentName": "meta.content",
       "patterns": [
         { "include": "#command-attrs" },
         { "include": "$self" }
       ]
     },
+    "command-with-parens": {
+      "begin": "(?<![\\w@])(@\\w+)([ \\t]*)(\\()",
+      "beginCaptures": {
+        "1": { "name": "entity.name.tag" },
+        "3": { "name": "punctuation.bracket" }
+      },
+      "end": "\\)",
+      "endCaptures": {
+        "0": { "name": "punctuation.bracket" }
+      },
+      "contentName": "meta.attributes",
+      "patterns": [
+        { "include": "#attribute-key" },
+        { "include": "#string-double" },
+        { "include": "#string-single" },
+        { "include": "#number" },
+        { "include": "#boolean" },
+        { "include": "#null" },
+        { "include": "#interpolation" },
+        { "include": "#punctuation-separator" }
+      ]
+    },
+    "code-block": {
+      "begin": "(?<![\\w@])(@code)([ \\t]*)(\\{)",
+      "beginCaptures": {
+        "1": { "name": "entity.name.tag" },
+        "3": { "name": "punctuation.bracket" }
+      },
+      "end": "\\}",
+      "endCaptures": {
+        "0": { "name": "punctuation.bracket" }
+      },
+      "contentName": "markup.inline.raw",
+      "patterns": [
+        { "include": "#command-attrs" }
+      ]
+    },
     "command-attrs": {
       "begin": "\\(",
       "end": "\\)",
-      "name": "meta.attributes.nova",
+      "name": "meta.attributes",
       "patterns": [
         { "include": "#attribute-key" },
         { "include": "#string-double" },
@@ -88,33 +137,33 @@
     "attribute-key": {
       "match": "([a-zA-Z_][\\w]*)(\\s*)(:)(\\s*)",
       "captures": {
-        "1": { "name": "variable.parameter.nova" },
-        "3": { "name": "punctuation.separator.nova" }
+        "1": { "name": "entity.other.attribute-name" },
+        "3": { "name": "punctuation.separator" }
       }
     },
     "command-bracket": {
       "begin": "(?<![\\w@])(@\\w+)([ \\t]*)(\\[)",
       "beginCaptures": {
-        "1": { "name": "entity.name.tag.nova" },
-        "3": { "name": "punctuation.bracket.nova" }
+        "1": { "name": "entity.name.tag" },
+        "3": { "name": "punctuation.bracket" }
       },
       "end": "\\]",
       "endCaptures": {
-        "0": { "name": "punctuation.bracket.nova" }
+        "0": { "name": "punctuation.bracket" }
       },
-      "contentName": "meta.content.nova",
+      "contentName": "meta.content",
       "patterns": [
         { "include": "$self" }
       ]
     },
     "command-simple": {
       "match": "(?<![\\w@])@\\w+(?:\\([^()]*(?:\\([^()]*\\)[^()]*)*\\))?",
-      "name": "entity.name.tag.nova"
+      "name": "entity.name.tag"
     },
     "interpolation": {
       "begin": "#\\{",
       "end": "\\}",
-      "name": "variable.other.interpolation.nova",
+      "name": "variable.other.interpolation",
       "patterns": [
         { "include": "$self" }
       ]
@@ -122,7 +171,7 @@
     "interpolation-for-string": {
       "begin": "#\\{",
       "end": "\\}",
-      "name": "variable.other.interpolation.nova",
+      "name": "variable.other.interpolation",
       "patterns": [
         { "include": "#string-double" },
         { "include": "#number" },
@@ -133,7 +182,7 @@
     "string-double": {
       "begin": "\"",
       "end": "\"",
-      "name": "string.quoted.double.nova",
+      "name": "string.quoted.double",
       "patterns": [
         { "include": "#string-escape" },
         { "include": "#interpolation-for-string" }
@@ -142,83 +191,83 @@
     "string-single": {
       "begin": "'",
       "end": "'",
-      "name": "string.quoted.single.nova",
+      "name": "string.quoted.single",
       "patterns": [
         { "include": "#string-escape" }
       ]
     },
     "string-escape": {
       "match": "\\\\.",
-      "name": "constant.character.escape.nova"
+      "name": "constant.character.escape"
     },
     "number": {
       "match": "(?<!\\w)(?:-?\\d+(?:\\.\\d+)?(?:[eE][+-]?\\d+)?|0[xX][0-9a-fA-F]+)\\b",
-      "name": "constant.numeric.nova"
+      "name": "constant.numeric"
     },
     "boolean": {
       "match": "\\b(?:true|false)\\b",
-      "name": "constant.language.nova"
+      "name": "constant.language"
     },
     "null": {
       "match": "\\bnull\\b",
-      "name": "constant.language.nova"
+      "name": "constant.language"
     },
     "keyword-literal": {
       "match": "\\b(?:string|number|boolean|any|void|object|array)\\b",
-      "name": "storage.type.nova"
+      "name": "storage.type"
     },
     "schema-field": {
       "match": "([a-zA-Z_][\\w]*)(\\s*)(:)(\\s*)(string|number|boolean|any|void|object|array)",
       "captures": {
-        "1": { "name": "variable.other.object.property.nova" },
-        "3": { "name": "punctuation.separator.nova" },
-        "5": { "name": "storage.type.nova" }
+        "1": { "name": "variable.other.object.property" },
+        "3": { "name": "punctuation.separator" },
+        "5": { "name": "storage.type" }
       }
     },
     "table-separator": {
       "match": "^\\s*(\\|)[^\\n]*$",
       "captures": {
-        "1": { "name": "punctuation.definition.table.nova" }
+        "1": { "name": "punctuation.definition.table" }
       }
     },
     "markup-bold": {
       "match": "\\*\\*(\\S.*?\\S)\\*\\*",
-      "name": "markup.bold.nova"
+      "name": "markup.bold"
     },
     "markup-italic": {
       "match": "(?<![\\*])\\*(\\S.*?\\S)\\*(?![\\*])",
-      "name": "markup.italic.nova"
+      "name": "markup.italic"
     },
     "markup-code": {
       "match": "`([^`]+)`",
-      "name": "markup.inline.raw.nova"
+      "name": "markup.inline.raw"
     },
     "comment-line": {
       "begin": "//",
       "end": "$",
-      "name": "comment.line.double-slash.nova"
+      "name": "comment.line.double-slash"
     },
     "comment-block": {
       "begin": "/\\*",
       "end": "\\*/",
-      "name": "comment.block.nova"
+      "name": "comment.block"
     },
     "operator": {
       "match": "==|!=|<=|>=|&&|\\|\\||=>|->|::|\\.\\.|\\?:|\\bnot\\b|\\bin\\b|[+\\-*/%!<>=]",
-      "name": "keyword.operator.nova"
+      "name": "keyword.operator"
     },
     "punctuation-bracket": {
       "match": "[\\[\\]{}()|]",
-      "name": "punctuation.bracket.nova"
+      "name": "punctuation.bracket"
     },
     "punctuation-separator": {
       "match": "[:,;.]",
-      "name": "punctuation.separator.nova"
+      "name": "punctuation.separator"
     },
     "list-marker": {
       "match": "^(\\s*)([-+*])(\\s)",
       "captures": {
-        "2": { "name": "punctuation.definition.list.nova" }
+        "2": { "name": "punctuation.definition.list" }
       }
     }
   }

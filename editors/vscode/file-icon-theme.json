@@ -1,7 +1,7 @@
 {
   "iconDefinitions": {
     "_nova_file": {
-      "iconPath": "./icons/nova.svg"
+      "iconPath": "./icons/nova-file.png"
     }
   },
   "file": "_nova_file",
