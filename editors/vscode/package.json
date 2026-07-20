@@ -2,7 +2,7 @@
   "name": "nova-markup-language",
   "displayName": "Nova Markup Language",
   "description": "Nova markup language support",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "publisher": "nova-lang",
   "icon": "icon.png",
   "license": "MIT",
