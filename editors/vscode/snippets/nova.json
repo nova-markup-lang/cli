@@ -39,7 +39,7 @@
     "body": "@for(${1:item} in ${2:list}){\n  ${3}\n}",
     "description": "For loop"
   },
-  "Variable definition": {
+  "Define variable": {
     "prefix": "def",
     "body": "@def ${1:name} = ${2:value}",
     "description": "Define a variable"
@@ -51,8 +51,8 @@
   },
   "Use module": {
     "prefix": "use",
-    "body": "@use \"${1:module}\"",
-    "description": "Use a module"
+    "body": "@use{${1:module}}",
+    "description": "Import a Nova module"
   },
   "Note block": {
     "prefix": "note",

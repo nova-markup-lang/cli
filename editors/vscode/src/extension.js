@@ -1,4 +1,6 @@
 const vscode = require("vscode");
+const path = require("path");
+const fs = require("fs");
 
 function activate(context) {
   const provider = vscode.languages.registerCompletionItemProvider(
@@ -74,7 +76,100 @@ function activate(context) {
     "@",
   );
 
-  context.subscriptions.push(provider);
+  const useProvider = vscode.languages.registerCompletionItemProvider("nova", {
+    provideCompletionItems(document, position) {
+      const textBefore = document.getText(
+        new vscode.Range(new vscode.Position(position.line, 0), position),
+      );
+      const useMatch = textBefore.match(/@use\s+"?(\S*)$/);
+      if (useMatch) {
+        return getPackageCompletions();
+      }
+      return [];
+    },
+  });
+
+  const interpolationProvider = vscode.languages.registerCompletionItemProvider(
+    "nova",
+    {
+      provideCompletionItems(document, position) {
+        const textBefore = document.getText(
+          new vscode.Range(new vscode.Position(position.line, 0), position),
+        );
+        const interpolationMatch = textBefore.match(/#\{[^}]*$/);
+        if (interpolationMatch) {
+          return getDefinedVariables(document).map((v) => ({
+            label: v,
+            kind: vscode.CompletionItemKind.Variable,
+            insertText: v,
+            detail: "Defined variable",
+          }));
+        }
+        return [];
+      },
+    },
+    "#",
+    "{",
+  );
+
+  context.subscriptions.push(provider, useProvider, interpolationProvider);
+}
+
+function getPackageCompletions() {
+  const packages = [];
+  const workspaceFolders = vscode.workspace.workspaceFolders;
+  if (workspaceFolders) {
+    for (const folder of workspaceFolders) {
+      const packagesDir = path.join(folder.uri.fsPath, "packages");
+      try {
+        if (fs.statSync(packagesDir).isDirectory()) {
+          const dirs = fs.readdirSync(packagesDir);
+          for (const dir of dirs) {
+            const pkgPath = path.join(packagesDir, dir, "package.json");
+            try {
+              const pkg = JSON.parse(fs.readFileSync(pkgPath, "utf8"));
+              if (pkg.name) packages.push(pkg.name);
+            } catch {
+              /* ignore */
+            }
+          }
+        }
+      } catch {
+        /* ignore */
+      }
+    }
+  }
+
+  const fallbackPackages = [
+    "@nova-lang/std",
+    "@nova-lang/http",
+    "@nova-lang/crypto",
+    "@nova-lang/data",
+    "@nova-lang/fs",
+    "@nova-lang/html",
+    "@nova-lang/markdown",
+    "@nova-lang/schema",
+    "@nova-lang/ui",
+  ];
+
+  const allPackages = packages.length > 0 ? packages : fallbackPackages;
+
+  return allPackages.map((pkg) => ({
+    label: pkg,
+    kind: vscode.CompletionItemKind.Module,
+    insertText: pkg,
+    detail: "Nova package",
+  }));
+}
+
+function getDefinedVariables(document) {
+  const vars = [];
+  for (let i = 0; i < document.lineCount; i++) {
+    const line = document.lineAt(i).text;
+    const match = line.match(/@def\s+(\w+)\s*=/);
+    if (match) vars.push(match[1]);
+  }
+  return vars;
 }
 
 function createCommandCompletion(name, type) {
